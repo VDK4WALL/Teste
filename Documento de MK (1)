@@ -1,0 +1,15 @@
+{
+  "name": "TeleExame 360°",
+  "short_name": "TeleExame",
+  "description": "Guia passo a passo do exame físico vascular e neurológico para a Atenção Primária.",
+  "lang": "pt-BR",
+  "start_url": "./index.html#inicio",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#13263a",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

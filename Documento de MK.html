@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#13263a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TeleExame 360°">
+<title>TeleExame 360°</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE  clinical, calm, one-handed use during a consultation (design from the team's Figma prototype)
+   IDEA   guided exam flow: Localize → Posicione → Palpe → Classifique, findings as standardized records
+   PICTURE anatomical illustrations from the prototype; live D × E comparison and result cards
+   COLOUR navy #13263a, teal #0e7c7b, aqua #4fc6bc on mint/off-white (prototype tokens)
+   TYPE   Inter 400–800
+   LAYOUT single app column (max 520px), floating bottom tab bar, sticky primary action on guided screens */
+:root{color-scheme:light dark;
+--navy:#13263a;--hero:light-dark(#13263a,#0a1824);--teal:#0e7c7b;--tealt:light-dark(#0e7c7b,#4fc6bc);--aqua:#4fc6bc;
+--bg:light-dark(#f5f8f8,#0c1620);--card:light-dark(#ffffff,#13212e);--mint:light-dark(#e4f5f3,#10302f);--soft:light-dark(#edf2f2,#1b2b3a);
+--line:light-dark(#dce7e7,#253848);--ink:light-dark(#13263a,#e6eff0);--mut:light-dark(#60717e,#97a9b3);--field:light-dark(#dfe9e9,#070e14);
+--blue:light-dark(#e9eef8,#1a2440);--bluet:light-dark(#526da3,#93aee6);--purple:light-dark(#f1eafa,#2a2040);--purplet:light-dark(#795ba5,#bba2e6);
+--amber:light-dark(#fff4dd,#33270c);--ambert:light-dark(#9a6510,#ffc35c);--red:light-dark(#fde4e6,#3a1216);--redt:light-dark(#b3121f,#ff8a91)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--field);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+.app{max-width:520px;margin:0 auto;min-height:100%;background:var(--bg);position:relative;padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+.app.notabs{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-mark{width:36px;height:36px;color:var(--tealt)}
+.logo-mark svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.logo-name{font-size:18px;font-weight:600;letter-spacing:-.04em}
+.logo-name b{color:var(--aqua);font-weight:800}
+.eyebrow{color:var(--tealt);font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+h1{margin:4px 0 0;font-size:27px;line-height:1.15;letter-spacing:-.035em;font-weight:750;text-wrap:balance}
+h2{margin:0;font-size:19px;letter-spacing:-.025em;line-height:1.25}
+h3{margin:0;font-size:16px}
+p{margin:0}
+.mut{color:var(--mut)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;font-size:12px;line-height:1.1;font-weight:700;white-space:nowrap;width:fit-content}
+.chip.mint{background:var(--mint);color:var(--tealt)}
+.chip.white{background:var(--card);color:var(--mut);border:1px solid var(--line)}
+.chip.navy{background:rgba(255,255,255,.12);color:#fff}
+.chip.amber{background:var(--amber);color:var(--ambert)}
+.chip.red{background:var(--red);color:var(--redt)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--aqua);box-shadow:0 0 0 3px rgba(79,198,188,.18)}
+.dot.off{background:#e19b3f;box-shadow:0 0 0 3px rgba(225,155,63,.2)}
+.hdr{padding:calc(10px + env(safe-area-inset-top,0px)) 20px 14px}
+.hrow{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.ib{width:44px;height:44px;border:1px solid var(--line);border-radius:14px;display:grid;place-items:center;background:var(--card);text-decoration:none;flex:none}
+.body{padding:2px 20px 0}
+.pbtn{width:100%;min-height:56px;border:0;border-radius:18px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--teal);color:#fff;box-shadow:0 8px 18px rgba(14,124,123,.2);font-size:16px;font-weight:750;text-decoration:none}
+.pbtn:disabled{opacity:.45;box-shadow:none;cursor:default}
+.pbtn.light{background:var(--card);color:var(--tealt)}
+.sbtn{width:100%;border:0;background:transparent;color:var(--tealt);padding:14px;min-height:48px;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.sbtn.red{color:var(--redt)}
+.sticky{position:fixed;z-index:15;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;padding:14px 20px calc(16px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 22%,var(--bg))}
+.tabbar{position:fixed;z-index:20;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:496px;height:70px;padding:7px 4px 5px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:22px;background:color-mix(in srgb,var(--card) 96%,transparent);box-shadow:0 8px 28px rgba(19,38,58,.12);backdrop-filter:blur(12px)}
+.tabbar a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--mut);font-size:11.5px;font-weight:650;text-decoration:none}
+.tabbar a[aria-current=page]{color:var(--tealt)}
+.tabbar a[aria-current=page]::before{content:"";position:absolute;top:-8px;width:32px;height:3px;border-radius:4px;background:var(--aqua)}
+.tabdot{position:absolute;top:2px;left:calc(50% + 8px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e19b3f;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;box-shadow:0 0 0 2px var(--card)}
+.home-top{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top,0px)) 20px 6px}
+.avatar{position:relative;width:44px;height:44px;border:0;border-radius:14px;background:var(--navy);color:#fff;font-size:13px;font-weight:800;display:grid;place-items:center;text-decoration:none}
+.avatar span{position:absolute;right:-1px;top:-1px;width:10px;height:10px;border-radius:50%;background:var(--aqua);border:2px solid var(--bg)}
+.greet{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.greet small{color:var(--mut);font-size:14px}
+.greet h1{font-size:24px}
+.cont{position:relative;overflow:hidden;display:block;width:100%;min-height:132px;margin-top:20px;padding:20px 84px 26px 20px;border:0;border-radius:24px;background:var(--hero);color:#fff;text-align:left;text-decoration:none;box-shadow:0 12px 24px rgba(19,38,58,.16)}
+.cont h2{margin:12px 0 4px;font-size:21px}
+.cont p{color:rgba(255,255,255,.7);font-size:14px}
+.cont .play{position:absolute;right:22px;top:50%;margin-top:-26px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--aqua);color:var(--navy)}
+.cont .mp{position:absolute;bottom:0;left:0;right:0;height:6px;background:rgba(255,255,255,.12)}
+.cont .mp span{display:block;height:100%;background:var(--aqua)}
+.sect{display:flex;align-items:center;justify-content:space-between;margin:24px 0 12px}
+.sect b{font-size:17px}
+.sect a,.sect span{color:var(--tealt);font-size:13px;font-weight:700;text-decoration:none}
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.big{min-height:150px;padding:16px;border-radius:22px;display:flex;flex-direction:column;align-items:flex-start;text-decoration:none;color:var(--ink)}
+.big.vas{background:var(--mint)}.big.neu{background:var(--blue)}
+.big>span{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:var(--card);color:var(--tealt)}
+.big.neu>span{color:var(--bluet)}
+.big b{margin-top:16px;font-size:17px}
+.big small{margin-top:4px;color:var(--mut);font-size:13px;line-height:1.35}
+.mlist{display:flex;flex-direction:column;gap:9px;margin-top:10px}
+.mcard{width:100%;min-height:70px;padding:11px 14px;display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:19px;background:var(--card);text-align:left;text-decoration:none;color:var(--ink)}
+.micon{flex:none;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:var(--mint);color:var(--tealt)}
+.micon.blue{background:var(--blue);color:var(--bluet)}.micon.purple{background:var(--purple);color:var(--purplet)}.micon.amber{background:var(--amber);color:var(--ambert)}
+.mcopy{flex:1}
+.mcopy b,.mcopy small{display:block}
+.mcopy b{font-size:15px;line-height:1.3}
+.mcopy small{margin-top:3px;color:var(--mut);font-size:13px}
+.arr{color:#8ba0a8}
+.navyc{padding:16px;border-radius:22px;background:var(--hero);color:#fff;display:flex;align-items:center;gap:14px}
+.navyc small{color:var(--aqua);font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.navyc p{color:rgba(255,255,255,.65);font-size:13px}
+.navyc h2{color:#fff;margin:4px 0}
+.ring{position:relative;flex:none;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--aqua) var(--p,0%),rgba(255,255,255,.13) 0)}
+.ring::before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--hero)}
+.ring b,.ring svg{position:relative;font-size:13px;color:#fff}
+.note{margin:14px 0;padding:12px 14px;display:flex;align-items:center;gap:10px;background:var(--mint);border-radius:15px;color:var(--tealt)}
+.note p{font-size:13.5px;font-weight:600}
+.note.soft p{color:var(--mut);font-weight:500}
+.note.soft b{color:var(--ink)}
+.plist{display:flex;flex-direction:column;gap:10px}
+.pitem{width:100%;min-height:84px;padding:12px;display:grid;grid-template-columns:40px minmax(0,1fr) auto 18px;align-items:center;gap:10px;border:1px solid var(--line);border-radius:19px;background:var(--card);text-align:left;text-decoration:none;color:var(--ink)}
+.pitem.feat{border-color:color-mix(in srgb,var(--teal) 45%,transparent);box-shadow:0 8px 20px rgba(14,124,123,.09)}
+.pnum{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--mut);font-size:14px;font-weight:800}
+.pnum.ok{background:var(--teal);color:#fff}
+.pitem b,.pitem small{display:block}
+.pitem b{font-size:15px}
+.pitem small{margin-top:3px;color:var(--mut);font-size:13px}
+.stepper{margin:0 20px 12px;padding:12px 6px 10px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:17px;background:var(--card);border:1px solid var(--line)}
+.step{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;color:#95a3aa;font-size:11.5px;font-weight:700;border:0;background:none;padding:0}
+.step:not(:last-child)::after{content:"";position:absolute;top:13px;left:62%;width:76%;height:2px;background:var(--line)}
+.step.done:not(:last-child)::after{background:var(--aqua)}
+.sn{position:relative;z-index:2;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-size:12px}
+.step.on{color:var(--tealt)}
+.step.on .sn{background:var(--aqua);color:var(--navy);box-shadow:0 0 0 4px rgba(79,198,188,.18)}
+.step.done .sn{background:var(--teal);color:#fff}
+.illu{position:relative;height:220px;overflow:hidden;border-radius:22px;background:linear-gradient(145deg,light-dark(#dff4f1,#123634),light-dark(#f5fbfa,#13212e));display:grid;place-items:center}
+.illu>.chip{position:absolute;z-index:2;top:12px;left:12px}
+.illu .rl{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);padding:6px 12px;border-radius:20px;background:var(--card);color:var(--tealt);font-size:12.5px;font-weight:700;box-shadow:0 3px 10px rgba(19,38,58,.1);white-space:nowrap}
+.anat{width:100%;height:100%}
+.anat .skin{fill:#d8b49b;stroke:#b48369;stroke-width:2}
+.anat .detail{fill:none;stroke:#bd8f76;stroke-width:1.5;stroke-linecap:round}
+.anat .vessel{fill:none;stroke:var(--teal);stroke-width:3;stroke-linecap:round;opacity:.65}
+.anat .pulse-ring{fill:rgba(79,198,188,.2);stroke:var(--aqua);stroke-width:2}
+.anat .pulse-dot{fill:var(--teal);stroke:#fff;stroke-width:2}
+.anat .label-line{fill:none;stroke:var(--teal);stroke-width:1.5}
+.anat .label-bg{fill:#fff}
+.anat text{fill:var(--teal);font-size:8px;font-weight:700}
+.anat .furniture{fill:#91a6aa}
+.anat .clinician{fill:var(--teal);stroke:var(--navy);stroke-width:1.5}
+.anat .arm,.anat .limb{fill:none;stroke:#b48369;stroke-width:13;stroke-linecap:round}
+.anat .motion,.anat .pressure,.anat .pressure-head,.anat .resistance{fill:none;stroke:var(--teal);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.anat .finger{fill:#d8b49b;stroke:#b48369;stroke-width:2}
+.anat .accent-circle{fill:none;stroke:var(--aqua);stroke-width:2;stroke-dasharray:4 6}
+.anat .dim{fill:#fff;stroke:var(--teal);stroke-width:1.5;opacity:.75}
+@media(prefers-reduced-motion:no-preference){.anat .pulse-ring{animation:beat 1.1s ease-out infinite;transform-box:fill-box;transform-origin:center}}
+@keyframes beat{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.35);opacity:0}}
+.ins{padding:18px 2px 0}
+.ins>p{margin:6px 0 12px;color:var(--mut);font-size:15px;line-height:1.5}
+.ck{display:flex;align-items:center;gap:12px;min-height:46px;width:100%;border:0;background:none;padding:4px 0;text-align:left;font-size:15px;font-weight:600}
+.ck>span{flex:none;width:24px;height:24px;border:1.5px solid light-dark(#c6d5d5,#3a5266);border-radius:7px;display:grid;place-items:center;color:#fff}
+.ck[aria-checked=true]>span{background:var(--teal);border-color:var(--teal)}
+.ck[aria-checked=true]{color:var(--mut)}
+.tip{margin-top:12px;padding:12px 14px;border-left:3px solid var(--aqua);border-radius:10px 14px 14px 10px;background:var(--mint)}
+.tip b{color:var(--tealt);font-size:13.5px}
+.tip p{margin-top:3px;color:var(--mut);font-size:14px;line-height:1.45}
+.key{display:flex;align-items:center;gap:12px;padding:12px;background:var(--card);border-radius:14px;border:1px solid var(--line)}
+.key span{color:var(--aqua);font-size:22px;font-weight:800}
+.key p{font-size:14px;line-height:1.45}
+.timer{width:100%;margin-top:12px;min-height:66px;padding:10px 14px;display:grid;grid-template-columns:44px minmax(0,1fr) 22px;align-items:center;gap:12px;text-align:left;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+.timer.run{border-color:var(--aqua);background:var(--mint)}
+.timer>span{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:var(--mint);color:var(--tealt)}
+.timer small,.timer b{display:block}
+.timer small{color:var(--mut);font-size:11.5px;letter-spacing:.1em;font-weight:700}
+.timer b{margin-top:2px;font-size:16px;font-variant-numeric:tabular-nums}
+.side{height:50px;padding:4px;display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:14px}
+.side button{border:0;border-radius:11px;background:transparent;color:var(--mut);font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px}
+.side button[aria-pressed=true]{background:var(--card);color:var(--tealt);box-shadow:0 2px 8px rgba(19,38,58,.08)}
+.side small{font-size:12px;font-weight:600;color:var(--mut)}
+.cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.cgrid button{position:relative;min-height:78px;padding:12px;border:1.5px solid var(--line);border-radius:17px;background:var(--card);display:flex;flex-direction:column;align-items:flex-start;text-align:left}
+.cgrid button[aria-pressed=true]{border-color:var(--teal);background:var(--mint)}
+.cgrid span{color:var(--tealt);font-size:22px;font-weight:800}
+.cgrid b{margin-top:2px;font-size:14px}
+.cgrid i{position:absolute;right:10px;top:10px;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:var(--teal);color:#fff}
+.lbl{display:block;margin:16px 0 7px;font-size:14.5px;font-weight:700}
+.lbl small{color:var(--mut);font-weight:400}
+.inp{width:100%;min-height:50px;padding:11px 13px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);font-size:16px;outline:none}
+textarea.inp{min-height:84px;resize:vertical;line-height:1.45}
+.inp:focus{border-color:var(--teal)}
+.unit{display:flex;align-items:center;gap:8px}
+.unit span{color:var(--mut);white-space:nowrap;font-size:14px}
+.cnote{display:flex;align-items:center;gap:10px;margin-top:12px;padding:11px 12px;border-radius:14px;background:var(--mint);color:var(--tealt)}
+.cnote p{color:var(--mut);font-size:13px;line-height:1.4}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:42px;min-width:44px;padding:6px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);font-size:14.5px;font-weight:700;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff;box-shadow:0 4px 10px rgba(14,124,123,.2)}
+.seg.g6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.seg.g6 button{padding:6px 0;min-width:0}
+.brow{padding:12px 0;border-top:1px solid var(--line)}
+.brow:first-of-type{border-top:0}
+.brow>b{display:block;font-size:15px;margin-bottom:8px}
+.bside{display:grid;grid-template-columns:22px minmax(0,1fr);align-items:center;gap:8px;margin-top:6px}
+.bside>span{font-size:13px;font-weight:800;color:var(--mut)}
+.box{padding:14px;border-radius:19px;background:var(--card);border:1px solid var(--line);margin-top:12px}
+.legend{font-size:13px;color:var(--mut);margin-top:6px}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:15px;border:1.5px solid var(--line);background:var(--card);margin-bottom:8px;cursor:pointer;font-size:15px}
+.chk input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:var(--teal)}
+.chk .pt{margin-left:auto;font-weight:800;color:var(--mut);white-space:nowrap}
+.chk:has(input:checked){border-color:var(--teal);background:var(--mint)}
+.res{border-radius:18px;padding:14px 16px;margin:4px 0 6px}
+.res b{display:block;font-size:18px;letter-spacing:-.02em}
+.res span{display:block;margin-top:3px;font-size:14px;line-height:1.45;color:var(--ink)}
+.res.ok{background:var(--mint);color:var(--tealt)}.res.warn{background:var(--amber);color:var(--ambert)}.res.bad{background:var(--red);color:var(--redt)}.res.none{background:var(--soft);color:var(--mut)}
+.res.none span{color:var(--mut)}
+.alarm{margin-top:12px;padding:14px;border-radius:18px;background:var(--amber)}
+.alarm h3{display:flex;align-items:center;gap:8px;color:var(--ambert);font-size:15px}
+.alarm ul{margin:8px 0 0;padding-left:20px;font-size:14px;line-height:1.5}
+.reft{width:100%;border-collapse:collapse;font-size:14px}
+.reft td{padding:7px 0;border-top:1px solid var(--line)}
+.reft td:last-child{text-align:right;font-weight:700}
+.reft tr:first-child td{border-top:0}
+.slist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.slist button{width:100%;display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--card);text-align:left;font-size:15px;line-height:1.45}
+.slist .sn{flex:none;width:30px;height:30px;font-weight:800;color:var(--mut)}
+.slist button[aria-checked=true]{background:var(--mint);border-color:transparent;color:var(--mut)}
+.slist button[aria-checked=true] .sn{background:var(--teal);color:#fff}
+.prog{height:7px;border-radius:9px;background:var(--soft);overflow:hidden;margin:6px 0 12px}
+.prog span{display:block;height:100%;background:var(--aqua);transition:width .3s}
+.patl{display:flex;align-items:center;gap:11px;margin-bottom:14px}
+.pav{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--navy);color:#fff;font-size:13px;font-weight:800}
+.patl>div:nth-child(2){flex:1}
+.patl b,.patl small{display:block}
+.patl b{font-size:15px}
+.patl small{color:var(--mut);font-size:13px}
+.fcard{overflow:hidden;border:1px solid var(--line);border-radius:22px;background:var(--card);box-shadow:0 8px 25px rgba(19,38,58,.06)}
+.fhead{padding:15px;display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line)}
+.fhead small{color:var(--tealt);font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.fhead h2{margin-top:2px;font-size:18px}
+.cmp{padding:16px;display:grid;grid-template-columns:1fr 20px 1fr;align-items:center;text-align:center;background:light-dark(#fbfdfd,#162636)}
+.cmp>div{display:flex;flex-direction:column}
+.cmp small{color:var(--mut);font-size:11.5px;font-weight:800;letter-spacing:.1em}
+.cmp b{margin:4px 0 0;color:var(--tealt);font-size:30px}
+.cmp span{font-size:14px;font-weight:650}
+.cmp i{color:#adbcbd;font-style:normal}
+.fdet{margin:0 15px;padding:12px 0;border-top:1px solid var(--line)}
+.fdet>span{color:var(--mut);font-size:12.5px;font-weight:700}
+.fdet p,.fdet li{font-size:14.5px;line-height:1.5}
+.fdet ul{margin:4px 0 0;padding-left:18px}
+.fmeta{padding:11px 15px;background:light-dark(#f1f5f5,#182a3a);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;color:var(--mut);font-size:12.5px}
+.fmeta span{display:flex;align-items:center;gap:5px}
+.fmeta svg.i{width:16px;height:16px}
+.seal{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:var(--mint);color:var(--tealt);flex:none}
+.stats{margin-top:12px;padding:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:18px;background:var(--card);border:1px solid var(--line);text-align:center}
+.stats div:not(:last-child){border-right:1px solid var(--line)}
+.stats b,.stats small{display:block}
+.stats b{font-size:18px;font-variant-numeric:tabular-nums}
+.stats small{margin-top:2px;color:var(--mut);font-size:12px}
+.slistx{display:flex;flex-direction:column;gap:8px}
+.slistx a{min-height:68px;padding:10px 12px;display:flex;align-items:center;gap:11px;border:1px solid var(--line);border-radius:17px;background:var(--card);text-decoration:none}
+.sst{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--soft);color:var(--mut)}
+.sst.pend{background:var(--amber);color:var(--ambert)}
+.sst.done{background:var(--mint);color:var(--tealt)}
+.slistx p{flex:1}
+.slistx b,.slistx small{display:block}
+.slistx b{font-size:14.5px}
+.slistx small{margin-top:2px;color:var(--mut);font-size:12.5px}
+.search{display:flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:0 12px;min-height:52px}
+.search input{border:0;background:none;outline:none;flex:1;font-size:16px;min-height:48px}
+.search svg{color:var(--mut)}
+.fchips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+.fchips button{min-height:40px;padding:0 15px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-size:14px;font-weight:700;color:var(--mut)}
+.fchips button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.tabs3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));height:50px;padding:4px;background:var(--soft);border-radius:14px;margin:4px 0 14px}
+.tabs3 button{border:0;border-radius:11px;background:transparent;color:var(--mut);font-size:14px;font-weight:700}
+.tabs3 button[aria-selected=true]{background:var(--card);color:var(--tealt);box-shadow:0 2px 8px rgba(19,38,58,.08)}
+.quiz{position:relative;margin-top:12px;padding:16px;border-radius:20px;background:var(--teal);color:#fff;display:block;text-decoration:none}
+.quiz h2{margin:10px 0 4px;color:#fff;font-size:18px}
+.quiz p{color:rgba(255,255,255,.75);font-size:14px}
+.quiz .go{margin-top:12px;display:flex;align-items:center;gap:6px;font-weight:700;font-size:15px}
+.quiz .sc{position:absolute;right:18px;top:18px;text-align:center}
+.quiz .sc b{display:block;color:var(--aqua);font-size:22px}
+.quiz .sc small{font-size:12px}
+.qopt{width:100%;min-height:56px;margin-top:8px;padding:12px 14px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);text-align:left;font-size:15px;font-weight:600}
+.qopt.right{border-color:var(--teal);background:var(--mint);color:var(--tealt)}
+.qopt.wrong{border-color:var(--redt);background:var(--red);color:var(--redt)}
+.mgrid4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mgrid4>div{min-height:128px;padding:13px;border-radius:18px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;align-items:flex-start}
+.mgrid4 b{margin-top:10px;font-size:24px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.mgrid4 small{color:var(--mut);font-size:13px}
+.mgrid4 em{margin-top:auto;color:var(--tealt);font-style:normal;font-size:12px;font-weight:650}
+.bars{height:130px;display:flex;align-items:flex-end;justify-content:space-around;border-bottom:1px solid var(--line);margin-top:8px}
+.bars div{width:40px;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px}
+.bars span{width:20px;min-height:4px;border-radius:5px 5px 0 0;background:linear-gradient(var(--aqua),var(--teal))}
+.bars em{font-style:normal;font-size:12px;font-weight:700;color:var(--ink)}
+.bars small{color:var(--mut);font-size:11.5px;margin-bottom:-20px}
+.splash{position:fixed;inset:0;z-index:50;background:#13263a;color:#fff;overflow:hidden;display:flex;justify-content:center}
+.splash>div{position:relative;width:100%;max-width:520px;height:100%;padding:0 28px}
+.orb{position:absolute;border:1px solid rgba(79,198,188,.15);border-radius:50%}
+.splash .glow{position:absolute;width:420px;height:420px;border-radius:50%;top:8%;left:-160px;background:radial-gradient(circle,rgba(79,198,188,.16),transparent 67%)}
+.splash .ctr{position:absolute;left:28px;right:28px;top:32%}
+.splash .logo{flex-direction:column;align-items:flex-start;gap:14px}
+.splash .logo-mark{width:72px;height:72px;color:var(--aqua)}
+.splash .logo-name{font-size:30px;color:#fff}
+.kick{color:rgba(255,255,255,.55);margin-top:4px;font-size:11px;font-weight:800;letter-spacing:.18em}
+.splash .ctr p{max-width:330px;margin-top:24px;color:rgba(255,255,255,.8);font-size:18px;line-height:1.55;letter-spacing:-.02em}
+.splash .bot{position:absolute;left:28px;bottom:calc(40px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:4px}
+.splash .bot span{color:var(--aqua);font-size:11px;font-weight:800;letter-spacing:.18em}
+.splash .bot small{color:rgba(255,255,255,.55);font-size:12.5px}
+@media(prefers-reduced-motion:no-preference){.splash{animation:fade .4s ease-out 1.5s forwards}}
+@keyframes fade{to{opacity:0;visibility:hidden}}
+.popt{min-height:80px;width:100%;display:grid;grid-template-columns:46px minmax(0,1fr) 26px;align-items:center;gap:12px;text-align:left;padding:10px 14px;border:1.5px solid var(--line);border-radius:20px;background:var(--card)}
+.popt[aria-pressed=true]{border-color:var(--teal);background:var(--mint)}
+.popt .micon{width:46px;height:46px}
+.popt[aria-pressed=true] .micon{background:var(--teal);color:#fff}
+.popt b,.popt small{display:block}
+.popt b{font-size:15.5px}
+.popt small{margin-top:2px;color:var(--mut);font-size:13px}
+.popt i{width:24px;height:24px;display:grid;place-items:center;border:1.5px solid light-dark(#c6d4d4,#3a5266);border-radius:50%;color:#fff}
+.popt[aria-pressed=true] i{border:0;background:var(--teal)}
+.lgpd{display:flex;gap:12px;padding:14px;border-radius:16px;background:light-dark(#edf2f3,#16283a);color:var(--mut);font-size:13.5px;line-height:1.5;align-items:flex-start;cursor:pointer}
+.lgpd input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--teal)}
+.lgpd b{color:var(--ink)}
+.modal{position:fixed;inset:0;z-index:40;background:rgba(10,20,30,.5);display:flex;align-items:flex-end;justify-content:center}
+.modal>div{width:100%;max-width:520px;background:var(--bg);border-radius:24px 24px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow:auto}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+[hidden]{display:none!important}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translate(-50%,16px);z-index:60;max-width:88vw;padding:12px 18px;border-radius:14px;background:var(--navy);color:#fff;font-weight:600;font-size:14.5px;text-align:center;opacity:0;pointer-events:none;transition:.25s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.empty{text-align:center;padding:30px 10px;color:var(--mut)}
+.foot{padding:26px 0 8px;text-align:center;color:var(--mut);font-size:12.5px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid color-mix(in srgb,var(--aqua) 60%,transparent);outline-offset:2px}
+@media(min-width:560px){.app{box-shadow:0 0 0 1px var(--line)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app"><main id="v"><div class="hdr"><h1>TeleExame 360°</h1><p class="mut">Carregando…</p></div></main></div>
+<nav class="tabbar" id="tabbar" aria-label="Menu principal">
+ <a href="#inicio" data-n="inicio"><svg class="i"><use href="#i-home"/></svg>Início</a>
+ <a href="#exames" data-n="exames"><svg class="i"><use href="#i-exam"/></svg>Exames</a>
+ <a href="#sync" data-n="sync"><span class="tabdot" id="tabdot" hidden></span><svg class="i"><use href="#i-sync"/></svg>Sincronização</a>
+ <a href="#perfil" data-n="perfil"><svg class="i"><use href="#i-user"/></svg>Perfil</a>
+</nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-6h6v6"/></symbol>
+<symbol id="i-exam" viewBox="0 0 24 24"><path d="M8 3h8l1 3h3v15H4V6h3l1-3Z"/><path d="M8 11h8M12 8v6"/></symbol>
+<symbol id="i-sync" viewBox="0 0 24 24"><path d="M20 7h-5V2"/><path d="M19 7a8 8 0 1 0 1 7"/><path d="m15 7 5-5"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.7-4 3.4-6 8-6s7.3 2 8 6"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m14 7 5 5-5 5"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m10 17-5-5 5-5"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6l4 2"/></symbol>
+<symbol id="i-wifi" viewBox="0 0 24 24"><path d="M5 10a11 11 0 0 1 14 0M8 14a6 6 0 0 1 8 0"/><circle cx="12" cy="18" r="1" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.6 2.8 8.1 7 10 4.2-1.9 7-5.4 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-5"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3V4Z"/><path d="M7 16h11M8 8h6"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+<symbol id="i-brain" viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-5 2v2a3 3 0 0 0 0 5v2a3 3 0 0 0 5 3"/><path d="M15 4a3 3 0 0 1 5 2v2a3 3 0 0 1 0 5v2a3 3 0 0 1-5 3M9 4v16M15 4v16M9 8h3M12 14h3"/></symbol>
+<symbol id="i-pulse" viewBox="0 0 24 24"><path d="M2 13h5l2-7 4 13 2-6h7"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="m9 7 8 5-8 5V7Z" fill="currentColor"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="m3 11 18-8-7 18-3-7-8-3Z"/><path d="m11 14 10-11"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7h-5V2"/><path d="M19 7a8 8 0 1 0 1 7"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="19" cy="12" r="1" fill="currentColor"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></symbol>
+<symbol id="i-note" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h4"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17.5v.01"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5M4 17h16"/></symbol>
+<symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V5a1.5 1.5 0 0 1 3 0v6M11 10V4a1.5 1.5 0 0 1 3 0v6M14 10V5.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7H9a6 6 0 0 1-5-3l-2-4a1.5 1.5 0 0 1 2.5-1.6L8 15"/></symbol>
+<symbol id="i-leg" viewBox="0 0 24 24"><path d="M9 2v11l-3 7h10l1-3-4-1V2"/></symbol>
+<symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></symbol>
+<symbol id="i-hammer" viewBox="0 0 24 24"><path d="M13 3l8 8-3 3-8-8zM11.5 9.5L3 18l3 3 8.5-8.5"/></symbol>
+<symbol id="i-neck" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M5 21c0-4 3-7 7-7s7 3 7 7"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></symbol>
+<symbol id="i-foot" viewBox="0 0 24 24"><path d="M9 21c-2.5 0-4-2-4-5 0-4 2-8 5-8s4.5 3 4.5 6c0 4-2.5 7-5.5 7z"/><circle cx="14" cy="4" r="1.5"/><circle cx="17.5" cy="6" r="1.2"/><circle cx="19" cy="9.5" r="1"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+</svg>
+
+<script src="conteudo.js"></script>
+<script>
+{
+/* ============ ESTADO (salvo neste aparelho) ============ */
+const KEY='teleexame360.v2';
+const fresh=()=>({prof:null,pac:null,cur:{},steps:{},gck:{},guide:{},regs:[],notas:'',perg:'',seen:{},quiz:{best:0}});
+let S=fresh();
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(fresh(),JSON.parse(r))}catch(e){}
+if(window.claude?.hot?.data?.S)S=Object.assign(fresh(),window.claude.hot.data.S);
+window.claude?.hot?.snapshot?.(()=>({S}));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}updDot()};
+
+/* ============ AJUDANTES ============ */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ic=(n,sz)=>`<svg class="i"${sz?` style="width:${sz}px;height:${sz}px"`:''}><use href="#i-${n}"/></svg>`;
+const hh=d=>new Date(d).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+const dd=d=>new Date(d).toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'}).replace(/\./g,'');
+const sameDay=(a,b)=>new Date(a).toDateString()===new Date(b).toDateString();
+const ini=n=>String(n||'').trim().split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('')||'TE';
+const LOGO=`<div class="logo-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 24h8l3-9 7 19 4-10h8"/><circle cx="24" cy="24" r="20"/></svg></div>`;
+const logo=()=>`<div class="logo">${LOGO}<div class="logo-name">TeleExame <b>360°</b></div></div>`;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2400)}
+async function copyTxt(txt){try{await navigator.clipboard.writeText(txt);return true}catch(e){const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok}}
+function sheet(html,bind){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div role="dialog" aria-modal="true">${html}</div>`;m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]'))m.remove()});document.body.appendChild(m);bind&&bind(m);return m}
+function ask(title,ok,fn){sheet(`<h2>${esc(title)}</h2><div class="row2" style="margin-top:18px"><button class="pbtn light" data-close style="justify-content:center">Cancelar</button><button class="pbtn" id="okb" style="justify-content:center">${esc(ok)}</button></div>`,m=>m.querySelector('#okb').onclick=()=>{m.remove();fn()})}
+const online=()=>navigator.onLine;
+const netChip=()=>online()?`<span class="chip mint"><span class="dot"></span> Conectado</span>`:`<span class="chip amber"><span class="dot off"></span> Modo offline ativo</span>`;
+const hdr=(eb,title,back,action)=>`<header class="hdr"><div class="hrow">${back?`<a class="ib" href="${back}" aria-label="Voltar">${ic('back')}</a>`:logo()}${action||''}</div>${eb?`<div class="eyebrow">${esc(eb)}</div>`:''}<h1>${esc(title)}</h1></header>`;
+const pbtn=(label,attrs,icon='arrow')=>`<button class="pbtn" ${attrs}><span>${label}</span>${ic(icon)}</button>`;
+const tint=e=>e.cat==='vas'?'':'blue';
+const vals=id=>S.cur[id]?.v||{};
+const filled=v=>Object.entries(v).some(([k,x])=>k!=='_obs'&&x&&x!=='—');
+const pacRegs=()=>S.pac?S.regs.filter(r=>r.pac.cod===S.pac.cod):[];
+const pend=()=>S.regs.filter(r=>r.status!=='enviado');
+function updDot(){const n=pend().length,d=$('#tabdot');if(d){d.hidden=!n;d.textContent=n}}
+const short=x=>String(x||'').split(' (')[0];
+const gradeOf=x=>GRADES.find(g=>g[0]===x);
+
+/* ============ ILUSTRAÇÕES (do protótipo) ============ */
+const FOOT=`<svg class="anat" viewBox="0 0 300 190" role="img" aria-label="Dorso do pé com ponto do pulso pedioso"><path class="skin" d="M122 18c13 2 28 7 40 15 13 9 18 22 26 34 10 15 27 25 47 37 25 15 45 29 43 44-2 18-33 25-69 21-27-3-53-15-79-19-18-3-44 2-60-3-19-6-21-25-8-41 8-10 19-18 28-30 12-16 10-35 14-48 3-8 8-11 18-10Z"/><path class="detail" d="M86 112c35-5 70 2 102 19M103 83c31 4 53 15 75 35M127 42c11 25 17 50 15 75"/><path class="vessel" d="M128 39c4 29 13 47 19 61 5 11 8 23 7 38"/><circle class="pulse-ring" cx="149" cy="109" r="17"/><circle class="pulse-dot" cx="149" cy="109" r="7"/><path class="label-line" d="M166 102 210 73"/><rect x="199" y="55" width="85" height="25" rx="12" class="label-bg"/><text x="241" y="72" text-anchor="middle">Ponto de palpação</text></svg>`;
+const POSI=`<svg class="anat" viewBox="0 0 300 175" role="img" aria-label="Paciente deitado e profissional ao lado"><path class="furniture" d="M25 124h184v10H25zM40 134v25M194 134v25"/><circle class="skin" cx="75" cy="87" r="20"/><path class="skin" d="M93 88c28 3 60 2 82 10l45 20-8 17-57-12H93Z"/><circle class="clinician" cx="245" cy="62" r="18"/><path class="clinician" d="M226 83h38l10 61h-58Z"/><path class="arm" d="M231 91c-14 13-24 24-36 31M258 91c-2 14-10 24-22 31"/><circle class="pulse-dot" cx="198" cy="122" r="6"/><path class="motion" d="m190 110 8 12 10-9"/></svg>`;
+const PALP=`<svg class="anat" viewBox="0 0 300 175" role="img" aria-label="Duas pontas de dedos palpando levemente"><path class="skin" d="M31 126c46-12 91-10 131-6 30 3 53 10 91 14 17 2 22 15 9 24H31Z"/><path class="finger" d="M105 21c11-5 23 2 24 14l1 54c0 12-7 21-17 21s-18-8-18-20l-1-51c0-9 3-15 11-18ZM148 16c12-3 22 5 22 17l-2 59c0 12-8 20-19 19-10-1-17-10-16-21l2-55c0-10 4-17 13-19Z"/><path class="detail" d="M101 40h22M141 37h22"/><path class="pressure" d="M113 113v-18M149 113V95"/><path class="pressure-head" d="m108 101 5-6 5 6M144 101l5-6 5 6"/><circle class="pulse-ring" cx="132" cy="125" r="18"/></svg>`;
+const NEURO=`<svg class="anat" viewBox="0 0 300 180" role="img" aria-label="Teste de força com elevação dos braços"><circle class="skin" cx="150" cy="38" r="22"/><path class="skin" d="M127 64h46l12 70h-70Z"/><path class="limb" d="m126 72-43 25-39-29M174 72l43 25 39-29"/><path class="resistance" d="m41 58 3 10 10-2M259 58l-3 10-10-2"/><path class="motion" d="M69 57 48 45M231 57l21-12"/><circle class="accent-circle" cx="150" cy="103" r="58"/></svg>`;
+/* mapa do membro inferior com o ponto do pulso destacado (mesmo estilo das ilustrações) */
+const LEGPTS={fem:[146,34,'Femoral'],pop:[156,112,'Poplíteo (atrás do joelho)'],tp:[136,186,'Tibial posterior'],ped:[170,196,'Pedioso']};
+const legMap=k=>{const p=LEGPTS[k],o=Object.entries(LEGPTS).filter(([x])=>x!==k).map(([,q])=>`<circle class="dim" cx="${q[0]}" cy="${q[1]}" r="4"/>`).join('');
+ return `<svg class="anat" viewBox="0 0 300 220" role="img" aria-label="Membro inferior com o ponto de palpação ${esc(p[2])}"><path class="skin" d="M122 8h52c3 30 1 62-6 92-2 9-1 18 1 27 4 22 3 42 0 58l1 6c12 4 30 8 40 13 6 4 3 11-6 11h-63c-7 0-10-5-8-11l3-21c-3-20-8-40-8-60 0-9-2-18-4-27-6-30-6-60-2-88Z"/><path class="detail" d="M140 110c10 4 22 4 30 0M132 186c5 3 9 3 12 0"/><path class="vessel" d="M146 34c3 30 6 50 10 78 2 25-8 50-20 74"/>${o}<circle class="pulse-ring" cx="${p[0]}" cy="${p[1]}" r="15"/><circle class="pulse-dot" cx="${p[0]}" cy="${p[1]}" r="6"/><path class="label-line" d="M${p[0]+14} ${p[1]-4} L222 ${Math.max(30,p[1]-30)}"/><rect x="200" y="${Math.max(30,p[1]-30)-17}" width="92" height="25" rx="12" class="label-bg"/><text x="246" y="${Math.max(30,p[1]-30)}" text-anchor="middle">${esc(p[2].split(' (')[0])}</text></svg>`};
+
+/* ============ TELAS: abertura e perfil ============ */
+const ROLES=[['Profissional da ponta','Executar e registrar exames','exam'],['Especialista remoto','Revisar e orientar manobras','pulse'],['Gestor','Acompanhar indicadores','chart']];
+let pickRole=ROLES[0][0];
+function vLogin(){const p=S.prof||{};pickRole=p.papel||pickRole;
+ return `<div class="home-top">${logo()}<span class="chip white">${ic('lock',14)} Acesso seguro</span></div>
+ <main class="body" style="padding-top:22px"><div class="eyebrow">Bem-vindo</div><h1>Como você vai usar o TeleExame?</h1><p class="mut" style="margin-top:8px">Escolha seu perfil para personalizar a experiência.</p>
+ <div class="mlist" style="margin-top:18px">${ROLES.map(([t,s,i])=>`<button class="popt" data-role="${esc(t)}" aria-pressed="${pickRole===t}"><span class="micon">${ic(i)}</span><span><b>${t}</b><small>${s}</small></span><i>${pickRole===t?ic('check',14):''}</i></button>`).join('')}</div>
+ <label class="lbl" for="pf-nome">Seu nome</label><input class="inp" id="pf-nome" value="${esc(p.nome)}" placeholder="Ex.: Ana Martins" autocomplete="name">
+ <div class="row2"><div><label class="lbl" for="pf-reg">Registro profissional <small>opcional</small></label><input class="inp" id="pf-reg" value="${esc(p.reg)}" placeholder="CRM-AM 0000"></div>
+ <div><label class="lbl" for="pf-un">Unidade</label><input class="inp" id="pf-un" value="${esc(p.un)}" placeholder="UBS São Gabriel"></div></div>
+ <label class="lgpd" style="margin-top:18px" for="pf-ok"><input type="checkbox" id="pf-ok"${p.nome?' checked':''}>${ic('shield')}<span><b>Privacidade e consentimento</b><br>Confirmo o tratamento de dados conforme a LGPD. Os registros ficam neste aparelho e os pacientes são identificados só por código.</span></label>
+ <div style="margin-top:18px">${pbtn('Continuar','data-act="login"')}</div><div style="height:30px"></div></main>`}
+
+/* ============ INÍCIO ============ */
+function inProgress(){for(const g of GP){const s=S.guide[g.k];if(s&&s>1)return{href:'#pulso-'+g.k,t:g.nome,d:`Etapa ${s} de 4 · ${['Localize','Posicione','Palpe','Classifique'][s-1]}`,p:(s-1)/4*100}}
+ for(const e of EX){const v=vals(e.id);if(filled(v))return{href:'#exame-'+e.id,t:e.nome,d:'Achados em registro · não salvo',p:60}}return null}
+function vHome(){const p=S.prof,ip=inProgress(),nome=(p.nome||'').split(' ')[0];
+ const card=ip?`<a class="cont" href="${ip.href}"><span class="chip navy">EM ANDAMENTO</span><h2>${esc(ip.t)}</h2><p>${esc(ip.d)}</p><span class="play">${ic('play')}</span><div class="mp"><span style="width:${ip.p}%"></span></div></a>`
+  :S.pac?`<a class="cont" href="#exames"><span class="chip navy">PACIENTE ${esc(S.pac.cod)}</span><h2>Escolha o próximo exame</h2><p>${pacRegs().length} achado${pacRegs().length===1?'':'s'} registrado${pacRegs().length===1?'':'s'} neste atendimento</p><span class="play">${ic('arrow')}</span></a>`
+  :`<button class="cont" data-act="newpac"><span class="chip navy">NOVO ATENDIMENTO</span><h2>Iniciar exame guiado</h2><p>Identifique o paciente por um código e comece</p><span class="play">${ic('plus')}</span></button>`;
+ const extra=p.papel==='Gestor'?`<a class="mcard" href="#painel"><span class="micon amber">${ic('chart')}</span><span class="mcopy"><b>Painel de indicadores</b><small>Uso do app neste aparelho</small></span>${ic('arrow',19).replace('class="i"','class="i arr"')}</a>`
+  :p.papel==='Especialista remoto'?`<div class="note soft">${ic('pulse')}<p><b>Modo especialista.</b> Abra o guia do exame junto com o profissional para orientar a manobra durante a teleconsulta.</p></div>`:'';
+ return `<div class="home-top">${logo()}<a class="avatar" href="#perfil" aria-label="Perfil">${esc(ini(p.nome))}<span></span></a></div>
+ <main class="body" style="padding-top:8px"><div class="greet"><div><small>Olá, ${esc(nome||'profissional')}</small><h1>Vamos começar?</h1></div>${netChip()}</div>
+ ${card}
+ <div class="sect"><b>Módulos</b><a href="#exames">Ver todos</a></div>
+ <div class="mgrid"><a class="big vas" href="#vascular"><span>${ic('pulse')}</span><b>Vascular</b><small>4 pulsos guiados + ITB, Allen, Buerger e TVP</small></a>
+ <a class="big neu" href="#neurologico"><span>${ic('brain')}</span><b>Neurológico</b><small>Força, sensibilidade, reflexos e mais</small></a></div>
+ <div class="mlist">${extra}
+  ${mcard('#capacitacao','book','Capacitação','Continue sua trilha')}
+  ${mcard('#sync','chart','Relatórios','Veja e envie seus registros',pend().length?`<span class="chip amber">${pend().length} pendente${pend().length>1?'s':''}</span>`:'')}
+  ${mcard('#anotacoes','note','Anotações','Mini área de registro, funciona sem internet')}</div></main>`}
+const mcard=(href,icon,t,s,tag='',tn='')=>`<a class="mcard" href="${href}"><span class="micon ${tn}">${ic(icon)}</span><span class="mcopy"><b>${esc(t)}</b><small>${esc(s)}</small></span>${tag}${ic('arrow',19).replace('class="i"','class="i arr"')}</a>`;
+
+/* ============ EXAMES (busca) ============ */
+let q='',fc='todos';
+function vExames(){return hdr('Catálogo','Exames',null,netChip())+`<main class="body">
+ <label class="search" for="q">${ic('search')}<input id="q" type="search" placeholder="Buscar exame, sinal ou sintoma" value="${esc(q)}" autocomplete="off"></label>
+ <div class="fchips">${[['todos','Todos'],['vas','Vascular'],['neu','Neurológico']].map(([k,l])=>`<button data-fc="${k}" aria-pressed="${fc===k}">${l}</button>`).join('')}</div>
+ <div class="mlist" id="res"></div></main>`}
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function doSearch(){const el=$('#res');if(!el)return;const w=norm(q.trim()).split(/\s+/).filter(Boolean);
+ const items=[...GP.map(g=>({href:'#pulso-'+g.k,cat:'vas',t:g.nome+' · guiado',s:g.onde+' · '+g.min,ico:'pulse',txt:g.nome+' pulso '+g.onde+' pedioso tibial femoral popliteo dap'})),...EX.map(e=>({href:'#exame-'+e.id,cat:e.cat,t:e.nome,s:CAT[e.cat].nome+' · '+e.min+' min',ico:e.ico,txt:e.nome+' '+e.tags+' '+e.ind}))];
+ const r=items.filter(i=>(fc==='todos'||i.cat===fc)&&w.every(x=>norm(i.txt).includes(x)));
+ el.innerHTML=r.length?r.map(i=>mcard(i.href,i.ico,i.t,i.s,'',i.cat==='neu'?'blue':'')).join(''):`<div class="empty">Nada encontrado para “${esc(q)}”. Tente “pulso”, “força” ou “AVC”.</div>`}
+
+/* ============ MÓDULO VASCULAR ============ */
+const gpDone=k=>pacRegs().find(r=>r.sub===k);
+function vVascular(){const done=GP.filter(g=>gpDone(g.k)).length,next=GP.find(g=>!gpDone(g.k));
+ return hdr('Avaliação periférica','Módulo Vascular','#inicio')+`<main class="body">
+ <div class="navyc"><span class="micon" style="background:rgba(79,198,188,.15);color:var(--aqua)">${ic('pulse')}</span><div style="flex:1"><b>${done} de 4 registrado${done===1?'':'s'}</b><p>${S.pac?'Paciente '+esc(S.pac.cod):'Nenhum paciente em atendimento'}</p></div><div class="ring" style="--p:${done*25}%"><b>${done*25}%</b></div></div>
+ <div class="note">${ic('shield')}<p>Compare sempre os lados direito e esquerdo.</p></div>
+ <div class="plist">${GP.map((g,i)=>{const r=gpDone(g.k),feat=next&&next.k===g.k;const st=r?`Registrado · ${esc(pulseSummary(r.v,g.k))}`:feat?'Próximo exame sugerido':(S.guide[g.k]>1?'Em andamento · etapa '+S.guide[g.k]:'Pendente');
+  return `<a class="pitem${feat?' feat':''}" href="#pulso-${g.k}"><span class="pnum${r?' ok':''}">${r?ic('check',16):i+1}</span><span><b>${g.nome}</b><small>${st}</small></span>${r?'<span class="chip mint">Registrado</span>':'<span class="chip white">Pendente</span>'}${ic('arrow',18).replace('class="i"','class="i arr"')}</a>`}).join('')}</div>
+ <div class="sect"><b>Outros exames vasculares</b></div>
+ <div class="mlist">${mcard('#exame-pulsos','pulse','Todos os pulsos (tabela completa)','Inclui carotídeo, braquial e radial')}${EX.filter(e=>e.cat==='vas'&&e.id!=='pulsos').map(e=>mcard('#exame-'+e.id,e.ico,e.nome,e.min+' min'+(e.calcTag?' · calculadora':''),regTag(e.id))).join('')}</div></main>`}
+const regTag=id=>pacRegs().some(r=>r.ex===id&&!r.sub)?'<span class="chip mint">Registrado</span>':'';
+function pulseSummary(v,k){const d=v['p.'+k+'.d'],e=v['p.'+k+'.e'];if(d&&e&&d===e)return gradeOf(d)[2]+' bilateral';return[d&&'D '+short(d),e&&'E '+short(e)].filter(Boolean).join(' · ')}
+
+/* ============ PULSO GUIADO (Localize → Posicione → Palpe → Classifique) ============ */
+const STEPS=['Localize','Posicione','Palpe','Classifique'];
+let gside='d',tmr=null;
+function stopTmr(){if(tmr){clearInterval(tmr.h);tmr=null}}
+function ckRow(key,i,label){const on=(S.gck[key]||[])[i];return `<button class="ck" role="checkbox" aria-checked="${!!on}" data-gck="${key}" data-i="${i}"><span>${on?ic('check',15):''}</span>${esc(label)}</button>`}
+function vPulse(k){const g=GP.find(x=>x.k===k);if(!g)return vVascular();const s=S.guide[k]||1,v=vals('pulsos');
+ let body='',btn='';
+ if(s===1)body=`<div class="illu">${k==='ped'?`<span class="chip white">DORSO DO PÉ</span>${FOOT}`:`<span class="chip white">${esc(g.onde.toUpperCase())}</span>${legMap(k)}`}</div><div class="ins"><h2>${esc(g.loc.h)}</h2><p>${esc(g.loc.p)}</p>${g.loc.ck.map((c,i)=>ckRow(k+'1',i,c)).join('')}</div>`;
+ if(s===2)body=`<div class="illu">${POSI}</div><div class="ins"><h2>${esc(g.pos.h)}</h2><p>${esc(g.pos.p)}</p>${g.pos.ck.map((c,i)=>ckRow(k+'2',i,c)).join('')}</div><div class="tip"><b>Dica clínica</b><p>${esc(g.pos.tip)}</p></div>`;
+ if(s===3)body=`<div class="illu">${PALP}</div><div class="ins"><h2>${esc(g.pal.h)}</h2><p>${esc(g.pal.p)}</p><div class="key"><span>01</span><p>${esc(g.pal.key)}</p></div></div>
+  <button class="timer${tmr?' run':''}" data-act="tmr"><span>${ic(tmr?'refresh':'clock')}</span><div><small>TIMER OPCIONAL</small><b id="tmrb">${tmr?fmtT(tmr.left):'Iniciar 30 segundos'}</b></div>${ic(tmr?'refresh':'play')}</button>`;
+ if(s===4){const cur=v['p.'+k+'.'+gside];
+  body=`<div class="side">${['d','e'].map(x=>{const val=v['p.'+k+'.'+x];return `<button data-side="${x}" aria-pressed="${gside===x}">${x==='d'?'Direito':'Esquerdo'}${val?` <small>${short(val)}</small>`:''}</button>`}).join('')}</div>
+  <div class="ins" style="padding-top:14px"><h2>Como está o pulso?</h2><p style="margin-bottom:0">Selecione a intensidade percebida no lado ${gside==='d'?'direito':'esquerdo'}.</p></div>
+  <div class="cgrid">${GRADES.map(([full,gr,lab])=>`<button data-grade="${esc(full)}" aria-pressed="${cur===full}"><span>${gr}</span><b>${lab}</b>${cur===full?`<i>${ic('check',13)}</i>`:''}</button>`).join('')}</div>
+  <label class="lbl" for="gobs">Observação <small>opcional</small></label><textarea class="inp" id="gobs" data-gobs="${k}" placeholder="Ex.: difícil palpação devido a edema...">${esc(S.cur.pulsos?.v?.['obs.'+k]||'')}</textarea>
+  <div class="cnote">${ic('shield')}<p>Registre o que foi observado. O TeleExame 360° não realiza diagnóstico.</p></div>`;
+  const okD=v['p.'+k+'.d'],okE=v['p.'+k+'.e'];
+  btn=!okD||!okE?pbtn(okD||okE?`Agora o lado ${okD?'esquerdo':'direito'}`:'Selecione a intensidade',`data-act="${okD||okE?'otherside':'none'}"${okD||okE?'':' disabled'}`):pbtn('Salvar achado','data-act="savegp"','check')}
+ else btn=pbtn('Continuar','data-act="gnext"');
+ return `<header class="hdr"><div class="hrow"><button class="ib" data-act="gprev" aria-label="Voltar">${ic('back')}</button><span class="chip mint">${g.min}</span></div><div class="eyebrow">${esc(g.nome)}</div><h1>${STEPS[s-1]}</h1></header>`
+  +`<div class="stepper">${STEPS.map((l,i)=>`<button class="step${i+1===s?' on':''}${i+1<s?' done':''}" data-gto="${i+1}"><span class="sn">${i+1<s?ic('check',13):i+1}</span>${l}</button>`).join('')}</div>
+  <main class="body" style="padding-top:0">${body}</main><div class="sticky">${btn}</div>`}
+const fmtT=t=>'00:'+String(Math.max(0,t)).padStart(2,'0');
+
+/* ============ MÓDULO NEUROLÓGICO ============ */
+let mrcPick=5;
+const MRCD=['Nenhuma contração','Contração visível, sem movimento','Movimento sem vencer a gravidade','Vence a gravidade, sem resistência','Movimento contra resistência moderada','Movimento contra resistência completa'];
+function vNeuro(){return hdr('Exame neurológico','O que avaliar?','#inicio')+`<main class="body">
+ <div class="navyc" style="justify-content:space-between;min-height:130px"><div><span class="chip navy">GUIA RÁPIDO</span><h2 style="margin-top:10px">Avaliação objetiva, passo a passo.</h2><p>Escolha uma categoria para iniciar o registro.</p></div><span style="color:var(--aqua);opacity:.85">${ic('brain',64)}</span></div>
+ <div class="mlist" style="margin-top:12px">${mcard('#exame-forca','pulse','Força muscular','Escala padronizada de 0 a 5',regTag('forca')||'<span class="chip mint">10 grupos</span>')}
+ ${mcard('#exame-mono','user','Sensibilidade','Monofilamento 10 g, comparativa',regTag('mono')||'<span class="chip mint">8 pontos</span>','blue')}
+ ${mcard('#exame-reflexos','refresh','Reflexos selecionados','Bicipital, tricipital, patelar, aquileu',regTag('reflexos')||'<span class="chip mint">4 + Babinski</span>','purple')}</div>
+ <div class="box"><div style="display:flex;justify-content:space-between;align-items:center"><span class="eyebrow" style="font-size:11px">Escala de força</span><b style="font-size:14px">Referência rápida</b></div>
+ <div class="seg g6" style="margin:12px 0 8px">${[0,1,2,3,4,5].map(n=>`<button data-mrc="${n}" aria-pressed="${mrcPick===n}">${n}</button>`).join('')}</div><p class="mut" style="font-size:14px" id="mrcd"><b style="color:var(--tealt)">${mrcPick}</b> · ${MRCD[mrcPick]}</p></div>
+ <div class="sect"><b>Outras avaliações</b></div>
+ <div class="mlist">${EX.filter(e=>e.cat==='neu'&&!['forca','mono','reflexos'].includes(e.id)).map(e=>mcard('#exame-'+e.id,e.ico,e.nome,e.min+' min'+(e.calcTag?' · calculadora':''),regTag(e.id),'blue')).join('')}</div>
+ <div class="note">${ic('shield')}<p>Compare os lados e registre limitações prévias.</p></div></main>`}
+
+/* ============ EXAME GENÉRICO (passo a passo · registrar · interpretar) ============ */
+let tab='passos';
+function segHTML(key,opts,cur,g6){return `<div class="seg${g6?' g6':''}" role="group">${opts.filter(o=>o!=='—').map(o=>`<button data-seg="${esc(key)}" data-val="${esc(o)}" aria-pressed="${cur===o}" title="${esc(o)}">${esc(g6||/^\d/.test(o)?short(o):o)}</button>`).join('')}</div>`}
+function fieldHTML(f,v){const val=k=>esc(v[k]??'');
+ if(f.t==='bilat'){const g6=f.opts.length===7;return `<div class="box"><b style="font-size:15.5px">${esc(f.lb)}</b>${f.id==='p'?'<p class="legend">0 ausente · 1+ diminuído · 2+ normal · 3+ aumentado</p>':f.id==='mrc'?'<p class="legend">5 normal · 4 resistência moderada · 3 vence gravidade · 2 sem gravidade · 1 contração · 0 nada</p>':''}
+  ${f.rows.map(([k,l])=>`<div class="brow">${f.rows.length>1?`<b>${esc(l)}</b>`:''}${['d','e'].map(s=>`<div class="bside"><span>${s.toUpperCase()}</span>${segHTML(f.id+'.'+k+'.'+s,f.opts,v[f.id+'.'+k+'.'+s],g6)}</div>`).join('')}</div>`).join('')}</div>`}
+ if(f.t==='sel')return `<label class="lbl">${esc(f.lb)}</label>${segHTML(f.id,f.opts,v[f.id])}`;
+ if(f.t==='num')return `<label class="lbl" for="f-${f.id}">${esc(f.lb)}</label><div class="unit"><input class="inp" id="f-${f.id}" data-f="${f.id}" inputmode="decimal" value="${val(f.id)}"><span>${esc(f.u)}</span></div>`;
+ if(f.t==='time')return `<label class="lbl" for="f-${f.id}">${esc(f.lb)}</label><input class="inp" type="time" id="f-${f.id}" data-f="${f.id}" value="${val(f.id)}">`;
+ if(f.t==='txt')return `<label class="lbl" for="f-${f.id}">${esc(f.lb)}</label><textarea class="inp" id="f-${f.id}" data-f="${f.id}">${val(f.id)}</textarea>`;
+ if(f.t==='timer')return `<label class="lbl" for="f-${f.id}">${esc(f.lb)}</label><div class="unit"><input class="inp" id="f-${f.id}" data-f="${f.id}" inputmode="decimal" value="${val(f.id)}"><span>s</span></div><button class="timer" data-sw="${f.id}" style="margin-top:8px"><span>${ic('clock')}</span><div><small>CRONÔMETRO</small><b>Iniciar</b></div>${ic('play')}</button>`;
+ if(f.t==='chk')return `<label class="chk" for="f-${f.id}"><input type="checkbox" id="f-${f.id}" data-f="${f.id}"${v[f.id]?' checked':''}><span>${esc(f.lb)}</span>${f.p!=null?`<span class="pt">${f.p>0?'+':''}${f.p}</span>`:''}</label>`}
+function resHTML(e){const r=e.calc(vals(e.id));if(!r)return `<div class="res none"><b>Resultado</b><span>Registre os achados para ver a interpretação.</span></div>`;return `<div class="res ${r.l}"><b>${esc(r.t)}</b>${r.d?`<span>${esc(r.d)}</span>`:''}</div>`}
+function vExam(id){const e=byId[id];if(!e)return vHome();const st=S.steps[id]||[],done=st.filter(Boolean).length,v=vals(id),back=e.cat==='vas'?'#vascular':'#neurologico';
+ let body,btn;
+ if(tab==='passos'){body=`<p class="mut" style="font-size:14.5px"><b style="color:var(--ink)">Quando usar:</b> ${esc(e.ind)}</p><p class="mut" style="font-size:14.5px;margin-top:4px"><b style="color:var(--ink)">Material:</b> ${esc(e.mat)}</p>
+  <div style="display:flex;justify-content:space-between;margin-top:14px;font-size:13.5px" class="mut"><span>${done} de ${e.steps.length} passos</span>${done?'<button class="sbtn" data-act="zstep" style="width:auto;min-height:0;padding:0;font-size:13.5px">Recomeçar</button>':''}</div><div class="prog"><span style="width:${done/e.steps.length*100}%"></span></div>
+  <ol class="slist">${e.steps.map((s,i)=>`<li><button role="checkbox" aria-checked="${!!st[i]}" data-step="${i}"><span class="sn">${st[i]?ic('check',14):i+1}</span><span>${esc(s)}</span></button></li>`).join('')}</ol>
+  <div class="tip"><b>Dica clínica</b><p>${esc(e.dica)}</p></div>`;btn=pbtn('Registrar achados','data-tab="achados"')}
+ else if(tab==='achados'){body=`${id==='forca'?`<div class="illu" style="margin-bottom:12px">${NEURO}<div class="rl">Aplique resistência ↓</div></div>`:''}<div id="rbox">${resHTML(e)}</div>${e.f.map(f=>fieldHTML(f,v)).join('')}
+  <label class="lbl" for="f-_obs">Observação <small>opcional</small></label><textarea class="inp" id="f-_obs" data-f="_obs" placeholder="Limitações, contexto, dificuldade na manobra...">${esc(v._obs||'')}</textarea>
+  <div class="cnote">${ic('shield')}<p>Registre o que foi observado. O TeleExame 360° não realiza diagnóstico.</p></div>`;
+  btn=filled(v)?pbtn('Salvar achado','data-act="saveex"','check'):pbtn('Registre algum achado','disabled','check')}
+ else{body=`<div id="rbox">${resHTML(e)}</div>${e.ref?`<div class="box"><b>Valores de referência</b><table class="reft" style="margin-top:6px"><tbody>${e.ref.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</tbody></table></div>`:''}
+  <div class="alarm"><h3>${ic('alert')}Sinais de alarme</h3><ul>${e.alarm.map(a=>`<li>${esc(a)}</li>`).join('')}</ul></div>
+  <div class="tip"><b>Quando discutir com o especialista</b><p>Achado alterado sem causa clara, dúvida na execução ou resultado que muda a conduta.</p></div>`;btn=pbtn('Registrar achados','data-tab="achados"')}
+ return hdr(CAT[e.cat].nome,e.nome,back,`<span class="chip mint">${e.min} min</span>`)+`<main class="body" style="padding-top:0">
+  <div class="tabs3" role="tablist">${[['passos','Passo a passo'],['achados','Registrar'],['interp','Interpretar']].map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${tab===k}">${l}</button>`).join('')}</div>${body}</main><div class="sticky">${btn}</div>`}
+
+/* ============ REGISTROS E RELATOS ============ */
+function fmtVals(e,v){const out=[];
+ for(const f of e.f){if(f.t==='bilat'){for(const[k,l]of f.rows){const a=v[f.id+'.'+k+'.d'],b=v[f.id+'.'+k+'.e'];const ok=x=>x&&x!=='—';if(ok(a)||ok(b))out.push((f.rows.length>1?l:f.lb)+': D '+(ok(a)?short(a):'n/a')+' | E '+(ok(b)?short(b):'n/a'))}}
+  else if(f.t==='chk'){if(v[f.id])out.push(f.lb+(f.p!=null?' ('+(f.p>0?'+':'')+f.p+')':''))}
+  else{const x=v[f.id];if(x&&x!=='—')out.push(f.lb+': '+x+(f.t==='timer'?' s':f.u?' '+f.u:''))}}
+ return out}
+function regLines(r){const L=[];
+ if(r.sub){const d=r.v['p.'+r.sub+'.d'],e=r.v['p.'+r.sub+'.e'];L.push(`${r.title} ${short(d)} à direita e ${short(e)} à esquerda (${gradeOf(d)[2].toLowerCase()} / ${gradeOf(e)[2].toLowerCase()}).`);
+  const c=byId.pulsos.calc(r.v);if(c&&c.l!=='ok')L.push('→ '+c.t+'. '+c.d)}
+ else{const e=byId[r.ex];fmtVals(e,r.v).forEach(x=>L.push('• '+x));const c=e.calc(r.v);if(c&&c.l!=='none')L.push('→ '+c.t+(c.d?'. '+c.d:''))}
+ if(r.obs)L.push('Observação: '+r.obs);return L}
+function relato(list,{notas='',perg=''}={}){const r0=list[0],p=r0?r0.pac:(S.pac||{}),pr=S.prof||{},L=[];
+ L.push('TELEEXAME 360° · RELATO DE EXAME FÍSICO');
+ L.push(['Paciente '+(p.cod||'sem código'),p.idade&&p.idade+' anos',p.sexo].filter(Boolean).join(' · '));
+ L.push('Data: '+dd(r0?r0.date:Date.now())+(r0?' · '+hh(r0.date):''));
+ L.push('Profissional: '+[pr.nome,pr.reg].filter(Boolean).join(' · ')+(p.un||pr.un?' · '+(p.un||pr.un):''));
+ for(const r of list){L.push('',`■ ${r.title.toUpperCase()} (${hh(r.date)})`);regLines(r).forEach(x=>L.push(x))}
+ if(notas)L.push('','ANOTAÇÕES',notas);if(perg)L.push('','DÚVIDA PARA O ESPECIALISTA',perg);
+ L.push('','Registro padronizado pelo TeleExame 360°. Apoio à prática clínica; não realiza diagnóstico.');return L.join('\n')}
+function newReg(ex,sub,title,cat,v){const d=Date.now(),r={id:String(d),date:d,ex,sub,title,cat,pac:{...S.pac},v:JSON.parse(JSON.stringify(v)),obs:sub?(v['obs.'+sub]||''):(v._obs||''),online:online(),status:'pendente'};S.regs.unshift(r);return r}
+function needPac(then){if(S.pac)return then();pacSheet(then)}
+function pacSheet(then){const cod='#'+'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]+String(Math.floor(1000+Math.random()*9000));let sexo='';
+ sheet(`<div class="eyebrow">Novo atendimento</div><h2 style="margin-top:4px">Identifique o paciente</h2><p class="mut" style="font-size:14px;margin-top:6px">Use um código, não o nome. Fica só neste aparelho.</p>
+ <label class="lbl" for="pc-cod">Código do paciente</label><input class="inp" id="pc-cod" value="${cod}">
+ <div class="row2"><div><label class="lbl" for="pc-id">Idade</label><input class="inp" id="pc-id" inputmode="numeric"></div><div><label class="lbl" for="pc-un">Unidade</label><input class="inp" id="pc-un" value="${esc(S.prof?.un)}"></div></div>
+ <label class="lbl">Sexo</label><div class="seg" id="pc-sx">${['Feminino','Masculino','Outro'].map(s=>`<button data-sx="${s}" aria-pressed="false">${s}</button>`).join('')}</div>
+ <div style="margin-top:20px">${pbtn('Iniciar atendimento','id="pc-ok"')}</div><button class="sbtn" data-close>Cancelar</button>`,m=>{
+  m.querySelector('#pc-sx').onclick=e=>{const b=e.target.closest('[data-sx]');if(!b)return;sexo=b.dataset.sx;m.querySelectorAll('[data-sx]').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+  m.querySelector('#pc-ok').onclick=()=>{const c=m.querySelector('#pc-cod').value.trim()||cod;S.pac={cod:c.startsWith('#')?c:'#'+c,idade:m.querySelector('#pc-id').value.trim(),sexo,un:m.querySelector('#pc-un').value.trim()};S.notas='';S.perg='';save();m.remove();toast('Atendimento iniciado: '+S.pac.cod);then?then():route()}})}
+
+function vAchado(id){const r=S.regs.find(x=>x.id===id);if(!r)return vSync();const e=byId[r.ex],p=r.pac,pr=S.prof||{};const res=r.sub?byId.pulsos.calc(r.v):e.calc(r.v);
+ const cmp=r.sub?(()=>{const a=gradeOf(r.v['p.'+r.sub+'.d']),b=gradeOf(r.v['p.'+r.sub+'.e']);return `<div class="cmp"><div><small>DIREITO</small><b>${a[1]}</b><span>${a[2]}</span></div><i>×</i><div><small>ESQUERDO</small><b>${b[1]}</b><span>${b[2]}</span></div></div>`})()
+  :`<div style="padding:14px 15px 4px">${res&&res.l!=='none'?`<div class="res ${res.l}"><b>${esc(res.t)}</b>${res.d?`<span>${esc(res.d)}</span>`:''}</div>`:''}</div><div class="fdet" style="border-top:0;padding-top:4px"><span>Achados</span><ul>${fmtVals(e,r.v).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+ const txt=relato([r]);
+ return hdr(r.status==='enviado'?'Registro enviado':'Registro concluído','Resumo do achado','#sync',`<span class="seal">${ic('check')}</span>`)+`<main class="body">
+ <div class="patl"><div class="pav">${esc(ini(p.cod.replace('#','')))}</div><div><b>Paciente ${esc(p.cod)}</b><small>Atendimento em ${dd(r.date)} · ${hh(r.date)}</small></div><span class="chip white">Anonimizado</span></div>
+ <div class="fcard"><div class="fhead"><span class="micon ${r.cat==='neu'?'blue':''}">${ic(r.sub?'pulse':e.ico)}</span><div><small>Avaliação ${r.cat==='vas'?'vascular':'neurológica'}</small><h2>${esc(r.title)}</h2></div></div>
+ ${cmp}${r.sub&&res&&res.l!=='ok'?`<div style="padding:0 15px 12px"><div class="res ${res.l}" style="margin:0"><b style="font-size:15px">${esc(res.t)}</b></div></div>`:''}
+ ${r.obs?`<div class="fdet"><span>Observação</span><p>${esc(r.obs)}</p></div>`:''}
+ <div class="fmeta"><span>${ic('user')} ${esc([pr.nome,pr.reg].filter(Boolean).join(' · ')||'Profissional')}</span><span>${ic('wifi')} Registro ${r.online?'online':'offline'}</span></div></div>
+ <div class="note soft">${ic('check')}<p><b>Linguagem clínica padronizada</b><br>Pronto para comparação e teleinterconsulta.</p></div>
+ <a class="pbtn" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener" data-sent="${r.id}"><span>Enviar ao especialista</span>${ic('send')}</a>
+ <div class="row2" style="margin-top:4px"><button class="sbtn" data-copy="${r.id}">${ic('copy')} Copiar texto</button><a class="sbtn" href="${r.sub?'#vascular':(r.cat==='vas'?'#vascular':'#neurologico')}">Salvar e enviar depois</a></div>
+ <button class="sbtn red" data-delreg="${r.id}">${ic('trash')} Excluir registro</button></main>`}
+
+/* ============ SINCRONIZAÇÃO / ENVIOS ============ */
+function vSync(){const P=pend(),today=S.regs.filter(r=>r.status==='enviado'&&sameDay(r.sentAt,Date.now())).length,last=S.regs.filter(r=>r.sentAt).sort((a,b)=>b.sentAt-a.sentAt)[0],tot=S.regs.length,pct=tot?Math.round((tot-P.length)/tot*100):0,pr=pacRegs();
+ return hdr('Dados seguros','Sincronização',null,netChip())+`<main class="body">
+ <div class="navyc"><div class="ring" style="--p:${pct}%"><span style="position:relative;color:var(--aqua);display:grid">${ic('sync',28)}</span></div><div><small>${P.length?(online()?'Pronto para enviar':'Aguardando internet'):'Tudo enviado'}</small><h2>${tot-P.length} de ${tot} registros</h2><p>${P.length?'Os pendentes ficam guardados no aparelho até você enviar.':'Nenhum registro pendente.'}</p></div></div>
+ <div class="prog" style="margin:12px 4px 0"><span style="width:${pct}%"></span></div>
+ <div class="stats"><div><b>${P.length}</b><small>Pendentes</small></div><div><b>${today}</b><small>Enviados hoje</small></div><div><b>${last?hh(last.sentAt):'—'}</b><small>Último envio</small></div></div>
+ ${S.pac?`<div class="sect"><b>Atendimento ${esc(S.pac.cod)}</b><span>${pr.length} achado${pr.length===1?'':'s'}</span></div>
+ <div class="box" style="margin-top:0"><label class="lbl" for="perg" style="margin-top:0">Dúvida para o especialista <small>opcional</small></label><textarea class="inp" id="perg" data-perg placeholder="O que você quer perguntar na teleconsulta?">${esc(S.perg)}</textarea>
+ <div style="margin-top:12px">${pr.length||S.notas?`<a class="pbtn" id="wapac" href="https://wa.me/?text=${encodeURIComponent(relato(pr.slice().reverse(),{notas:S.notas,perg:S.perg}))}" target="_blank" rel="noopener" data-sentpac="1"><span>Enviar relato completo</span>${ic('send')}</a>`:'<p class="mut" style="font-size:14px">Registre um achado para montar o relato.</p>'}</div>
+ <div class="row2">${pr.length?`<button class="sbtn" data-act="copypac">${ic('copy')} Copiar relato</button>`:'<span></span>'}<button class="sbtn red" data-act="endpac">Encerrar atendimento</button></div></div>`
+ :`<div style="margin-top:12px">${pbtn('Novo atendimento','data-act="newpac"','plus')}</div>`}
+ <div class="sect"><b>Registros recentes</b><span>${S.regs.length?'Toque para abrir':''}</span></div>
+ <div class="slistx">${S.regs.length?S.regs.slice(0,40).map(r=>`<a href="#achado-${r.id}"><span class="sst ${r.status==='enviado'?'done':'pend'}">${ic(r.status==='enviado'?'check':'clock')}</span><p><b>${esc(r.title)}</b><small>Paciente ${esc(r.pac.cod)} · ${sameDay(r.date,Date.now())?'hoje':dd(r.date)} ${hh(r.date)}</small></p>${r.status==='enviado'?'<span class="chip mint">Enviado</span>':'<span class="chip amber">Pendente</span>'}</a>`).join(''):'<div class="empty">Nenhum registro ainda. Os achados salvos aparecem aqui.</div>'}</div>
+ <div class="note soft">${ic('shield')}<p><b>Seguro mesmo sem internet</b><br>Os dados ficam guardados neste aparelho. O envio é feito por você, pelo WhatsApp ou copiando o texto.</p></div></main>`}
+
+/* ============ ANOTAÇÕES ============ */
+function vNotas(){return hdr(S.pac?'Paciente '+S.pac.cod:'Sem paciente em atendimento','Anotações','#inicio',`<span class="chip mint" id="savedc">${ic('check',13)} Salvo no aparelho</span>`)+`<main class="body">
+ <p class="mut" style="font-size:14.5px">Registre observações a qualquer momento, mesmo sem internet. Tudo é salvo enquanto você digita e entra no relato do atendimento.</p>
+ <textarea class="inp" id="notas" data-notas style="min-height:260px;margin-top:12px" placeholder="Sinais vitais, contexto, achados soltos...">${esc(S.notas)}</textarea>
+ ${S.pac?'':`<div style="margin-top:12px">${pbtn('Iniciar atendimento','data-act="newpac"','plus')}</div>`}</main>`}
+
+/* ============ PERFIL ============ */
+function vPerfil(){const p=S.prof;return hdr('Sua conta','Perfil',null)+`<main class="body">
+ <div class="patl"><div class="pav" style="width:56px;height:56px;font-size:16px">${esc(ini(p.nome))}</div><div><b style="font-size:17px">${esc(p.nome||'Sem nome')}</b><small>${esc(p.papel)}${p.reg?' · '+esc(p.reg):''}${p.un?' · '+esc(p.un):''}</small></div><button class="chip white" data-act="editprof" style="border:1px solid var(--line);min-height:36px">Editar</button></div>
+ <div class="mlist">${mcard('#capacitacao','book','Capacitação','Trilha de guias e mini-quiz')}${mcard('#painel','chart','Indicadores','Uso do app neste aparelho','','amber')}${mcard('#anotacoes','note','Anotações','Mini área de registro')}</div>
+ <div class="box"><b>Instalar no celular</b><p class="mut" style="font-size:14px;margin-top:4px"><b>Android (Chrome):</b> menu ⋮ → “Adicionar à tela inicial”.<br><b>iPhone (Safari):</b> Compartilhar → “Adicionar à Tela de Início”.<br>Depois de aberto uma vez, funciona sem internet.</p></div>
+ <div class="alarm"><h3>${ic('shield')}Apoio à prática clínica</h3><p style="font-size:14px;margin-top:6px;line-height:1.5">Guia educativo de apoio ao exame físico. Não realiza diagnóstico, não substitui o exame presencial quando necessário e não é integrado ao e-SUS/PEC. As condutas seguem os protocolos locais e a discussão com o especialista.</p></div>
+ <button class="sbtn red" data-act="wipe" style="margin-top:8px">${ic('trash')} Apagar todos os dados deste aparelho</button>
+ <p class="foot">TeleExame 360° · UEA Telemedicina<br>Projeto acadêmico · versão 2.0</p></main>`}
+
+/* ============ CAPACITAÇÃO E QUIZ ============ */
+function vCap(){const all=[...GP.map(g=>({id:'pulso-'+g.k,t:g.nome,s:'Guia em 4 etapas',href:'#pulso-'+g.k})),...EX.map(e=>({id:e.id,t:e.nome,s:e.steps.length+' passos · '+e.min+' min',href:'#exame-'+e.id}))];
+ const n=all.filter(x=>S.seen[x.id]).length,pct=Math.round(n/all.length*100);
+ return hdr('Aprendizado contínuo','Capacitação','#inicio')+`<main class="body">
+ <div class="navyc"><div class="ring" style="--p:${pct}%;width:68px;height:68px"><b>${pct}%</b></div><div><small>Sua trilha</small><h2>Fundamentos do exame guiado</h2><p>${n} de ${all.length} guias concluídos</p></div></div>
+ <a class="quiz" href="#quiz"><span class="chip navy">MINI-QUIZ</span><h2>Teste seus conhecimentos</h2><p>${QUIZ.length} perguntas rápidas sobre pulsos e exame neurológico.</p><div class="sc"><b>${S.quiz.best}/${QUIZ.length}</b><small>recorde</small></div><div class="go">Começar quiz ${ic('arrow',18)}</div></a>
+ <div class="sect"><b>Guias</b><span>Conclua todos os passos</span></div>
+ <div class="mlist" style="margin-top:0">${all.map(x=>`<a class="mcard" href="${x.href}"><span class="micon">${ic(S.seen[x.id]?'check':'book')}</span><span class="mcopy"><b>${esc(x.t)}</b><small>${S.seen[x.id]?'Concluído':esc(x.s)}</small></span>${S.seen[x.id]?'<span class="chip mint">100%</span>':ic('arrow',18).replace('class="i"','class="i arr"')}</a>`).join('')}</div></main>`}
+let qz={i:0,score:0,ans:null};
+function vQuiz(){if(qz.i>=QUIZ.length){const ok=qz.score;return hdr('Mini-quiz','Resultado','#capacitacao')+`<main class="body"><div class="navyc"><div class="ring" style="--p:${ok/QUIZ.length*100}%;width:72px;height:72px"><b>${ok}/${QUIZ.length}</b></div><div><small>${ok===QUIZ.length?'Perfeito':'Bom treino'}</small><h2>${ok} acerto${ok===1?'':'s'}</h2><p>Recorde: ${S.quiz.best}/${QUIZ.length}</p></div></div><div style="margin-top:16px">${pbtn('Refazer quiz','data-act="qrestart"','refresh')}</div><a class="sbtn" href="#capacitacao">Voltar à capacitação</a></main>`}
+ const Q=QUIZ[qz.i];return hdr(`Pergunta ${qz.i+1} de ${QUIZ.length}`,Q.q,'#capacitacao')+`<main class="body"><div class="prog"><span style="width:${qz.i/QUIZ.length*100}%"></span></div>
+ ${Q.o.map((o,i)=>`<button class="qopt${qz.ans!=null?(i===Q.c?' right':i===qz.ans?' wrong':''):''}" data-qa="${i}"${qz.ans!=null?' disabled':''}>${esc(o)}</button>`).join('')}
+ ${qz.ans!=null?`<div class="tip" style="margin-top:14px"><b>${qz.ans===Q.c?'Correto!':'Resposta: '+esc(Q.o[Q.c])}</b><p>${esc(Q.e)}</p></div><div style="margin-top:14px">${pbtn(qz.i+1<QUIZ.length?'Próxima':'Ver resultado','data-act="qnext"')}</div>`:''}</main>`}
+
+/* ============ PAINEL (indicadores deste aparelho) ============ */
+function vPainel(){const R=S.regs,n=R.length,pacs=new Set(R.map(r=>r.pac.cod)).size,env=R.filter(r=>r.status==='enviado').length,off=R.filter(r=>!r.online).length,vas=R.filter(r=>r.cat==='vas').length;
+ const wk=[...Array(6)].map((_,i)=>{const end=Date.now()-(5-i)*7*864e5,st=end-7*864e5;return R.filter(r=>r.date>st&&r.date<=end).length});const mx=Math.max(1,...wk);
+ return `<div class="hdr" style="background:var(--hero);color:#fff;padding-bottom:18px"><div class="hrow"><a class="ib" href="#perfil" aria-label="Voltar" style="background:rgba(255,255,255,.1);border-color:transparent;color:#fff">${ic('back')}</a><span class="chip navy">Este aparelho</span></div><div class="eyebrow" style="color:var(--aqua)">Painel do gestor</div><h1 style="color:#fff">Visão geral</h1></div>
+ <main class="body" style="padding-top:14px"><div class="note">${ic('shield')}<p>Dados agregados e anonimizados, deste aparelho.</p></div>
+ <div class="mgrid4"><div><span class="micon">${ic('exam')}</span><b>${n}</b><small>Manobras registradas</small><em>${vas} vasculares · ${n-vas} neuro</em></div>
+ <div><span class="micon blue">${ic('user')}</span><b>${pacs}</b><small>Pacientes atendidos</small><em>códigos anonimizados</em></div>
+ <div><span class="micon">${ic('check')}</span><b>${n?Math.round(env/n*100):0}%</b><small>Enviados ao especialista</small><em>${env} de ${n}</em></div>
+ <div><span class="micon amber">${ic('wifi')}</span><b>${n?Math.round(off/n*100):0}%</b><small>Uso offline</small><em>${off} registros sem internet</em></div></div>
+ <div class="box"><div class="sect" style="margin:0"><b style="font-size:15px">Manobras por semana</b><span>Últimas 6 semanas</span></div>
+ <div class="bars" style="margin-bottom:24px">${wk.map((h,i)=>`<div><em>${h||''}</em><span style="height:${h/mx*80}%"></span><small>S${i+1}</small></div>`).join('')}</div></div></main>`}
+
+/* ============ ROTEAMENTO ============ */
+const NOTABS=/^(pulso-|exame-|quiz)/;
+function route(){stopTmr();stopSw();const h=(location.hash||'#inicio').slice(1);let html,nav='inicio';
+ if(!S.prof||h==='login')html=vLogin();
+ else if(h.startsWith('pulso-'))html=vPulse(h.slice(6));
+ else if(h.startsWith('exame-')){html=vExam(h.slice(6));nav='exames'}
+ else if(h.startsWith('achado-')){html=vAchado(h.slice(7));nav='sync'}
+ else if(h==='exames'){html=vExames();nav='exames'}
+ else if(h==='vascular'){html=vVascular();nav='exames'}
+ else if(h==='neurologico'){html=vNeuro();nav='exames'}
+ else if(h==='sync'){html=vSync();nav='sync'}
+ else if(h==='perfil'){html=vPerfil();nav='perfil'}
+ else if(h==='anotacoes')html=vNotas();
+ else if(h==='capacitacao')html=vCap();
+ else if(h==='quiz')html=vQuiz();
+ else if(h==='painel'){html=vPainel();nav='perfil'}
+ else html=vHome();
+ render(html,!S.prof||h==='login'||NOTABS.test(h),nav);
+ if(h==='exames'){doSearch()}}
+function render(html,notabs,nav){$('#v').innerHTML=html;$('#app').classList.toggle('notabs',!!notabs);$('#tabbar').hidden=!!notabs;
+ if(nav)document.querySelectorAll('.tabbar a').forEach(a=>{if(a.dataset.n===nav)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});updDot()}
+let lastHash=location.hash;
+addEventListener('hashchange',()=>{const h=location.hash;if(h!==lastHash){if(h.startsWith('#exame-'))tab='passos';if(h.startsWith('#pulso-'))gside='d';if(h==='#quiz'&&!lastHash.startsWith('#quiz'))qz={i:0,score:0,ans:null}}lastHash=h;route();scrollTo(0,0)});
+
+/* ============ EVENTOS ============ */
+let sw=null;
+function stopSw(){if(sw){clearInterval(sw.h);sw=null}}
+const curExam=()=>(location.hash.match(/^#exame-(.+)/)||[])[1];
+const curPulse=()=>(location.hash.match(/^#pulso-(.+)/)||[])[1];
+function setVal(id,k,x){const it=S.cur[id]||(S.cur[id]={v:{}});if(x===''||x===false||x==null)delete it.v[k];else it.v[k]=x;save();const rb=$('#rbox');if(rb&&byId[id])rb.innerHTML=resHTML(byId[id])}
+function markSeen(id){S.seen[id]=1}
+document.addEventListener('click',ev=>{const t=ev.target.closest('button,a');if(!t)return;const d=t.dataset;
+ if(d.role){pickRole=d.role;document.querySelectorAll('[data-role]').forEach(b=>{const on=b.dataset.role===pickRole;b.setAttribute('aria-pressed',on);b.querySelector('i').innerHTML=on?ic('check',14):''});return}
+ if(d.fc){fc=d.fc;document.querySelectorAll('[data-fc]').forEach(b=>b.setAttribute('aria-pressed',b===t));doSearch();return}
+ if(d.mrc!=null){mrcPick=+d.mrc;document.querySelectorAll('[data-mrc]').forEach(b=>b.setAttribute('aria-pressed',b===t));$('#mrcd').innerHTML=`<b style="color:var(--tealt)">${mrcPick}</b> · ${MRCD[mrcPick]}`;return}
+ if(d.tab){tab=d.tab;route();scrollTo(0,0);return}
+ if(d.step!=null){const id=curExam(),st=S.steps[id]||(S.steps[id]=[]);st[+d.step]=!st[+d.step];if(st.filter(Boolean).length===byId[id].steps.length)markSeen(id);save();const y=scrollY;route();scrollTo(0,y);return}
+ if(d.seg){const id=curExam(),on=t.getAttribute('aria-pressed')==='true';setVal(id,d.seg,on?null:d.val);document.querySelectorAll(`[data-seg="${CSS.escape(d.seg)}"]`).forEach(b=>b.setAttribute('aria-pressed',!on&&b===t));refreshSticky();return}
+ if(d.sw){const k=d.sw,inp=$('#f-'+k),b=t.querySelector('b');if(sw){const s=Math.round((Date.now()-sw.t0)/1000);stopSw();inp.value=s;setVal(curExam(),k,String(s));t.classList.remove('run');b.textContent='Iniciar';refreshSticky();return}
+  sw={t0:Date.now(),h:setInterval(()=>{const s=Math.floor((Date.now()-sw.t0)/1000);b.textContent='Parar · '+s+' s';inp.value=s},250)};t.classList.add('run');b.textContent='Parar · 0 s';return}
+ if(d.gck){const a=S.gck[d.gck]||(S.gck[d.gck]=[]);a[+d.i]=!a[+d.i];save();const on=a[+d.i];t.setAttribute('aria-checked',on);t.querySelector('span').innerHTML=on?ic('check',15):'';return}
+ if(d.gto){const k=curPulse();S.guide[k]=+d.gto;save();route();scrollTo(0,0);return}
+ if(d.side){gside=d.side;route();return}
+ if(d.grade){const k=curPulse();setVal('pulsos','p.'+k+'.'+gside,d.grade);route();return}
+ if(d.copy){const r=S.regs.find(x=>x.id===d.copy);copyTxt(relato([r])).then(ok=>{if(ok){markSent([r]);toast('Texto copiado. Cole no WhatsApp ou e-mail do especialista.')}else toast('Não foi possível copiar.')});return}
+ if(d.sent){const r=S.regs.find(x=>x.id===d.sent);setTimeout(()=>{markSent([r]);toast('Marcado como enviado.')},300);return}
+ if(d.sentpac){setTimeout(()=>{markSent(pacRegs());toast('Relato marcado como enviado.')},300);return}
+ if(d.delreg){ask('Excluir este registro? Não dá para desfazer.','Excluir',()=>{S.regs=S.regs.filter(x=>x.id!==d.delreg);save();location.hash='#sync'});return}
+ if(d.qa!=null){qz.ans=+d.qa;if(qz.ans===QUIZ[qz.i].c)qz.score++;route();return}
+ const a=d.act;if(!a)return;
+ if(a==='login'){const nome=$('#pf-nome').value.trim();if(!nome){toast('Informe seu nome.');$('#pf-nome').focus();return}if(!$('#pf-ok').checked){toast('Confirme o consentimento da LGPD para continuar.');return}
+  S.prof={nome,papel:pickRole,reg:$('#pf-reg').value.trim(),un:$('#pf-un').value.trim()};save();location.hash='#inicio';route()}
+ if(a==='editprof'){location.hash='#login'}
+ if(a==='newpac')pacSheet(()=>{location.hash='#exames';route()});
+ if(a==='endpac')ask('Encerrar o atendimento '+S.pac.cod+'? Os registros continuam salvos.','Encerrar',()=>{S.pac=null;S.cur={};S.steps={};S.gck={};S.guide={};S.notas='';S.perg='';save();route()});
+ if(a==='copypac')copyTxt(relato(pacRegs().slice().reverse(),{notas:S.notas,perg:S.perg})).then(ok=>{if(ok){markSent(pacRegs());toast('Relato copiado.')}else toast('Não foi possível copiar.')});
+ if(a==='zstep'){S.steps[curExam()]=[];save();route()}
+ if(a==='gnext'){const k=curPulse();S.guide[k]=Math.min(4,(S.guide[k]||1)+1);save();route();scrollTo(0,0)}
+ if(a==='gprev'){const k=curPulse(),s=S.guide[k]||1;if(s>1){S.guide[k]=s-1;save();route();scrollTo(0,0)}else location.hash='#vascular'}
+ if(a==='otherside'){gside=vals('pulsos')['p.'+curPulse()+'.d']?'e':'d';route()}
+ if(a==='tmr'){if(tmr){stopTmr();route();return}tmr={left:30,h:setInterval(()=>{tmr.left--;const b=$('#tmrb');if(b)b.textContent=fmtT(tmr.left);if(tmr.left<=0){stopTmr();try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}toast('30 segundos concluídos.');route()}},1000)};route()}
+ if(a==='savegp'){const k=curPulse(),g=GP.find(x=>x.k===k);needPac(()=>{const v=vals('pulsos'),sub={};for(const s of['d','e'])sub['p.'+k+'.'+s]=v['p.'+k+'.'+s];if(v['obs.'+k])sub['obs.'+k]=v['obs.'+k];
+  const r=newReg('pulsos',k,g.nome,'vas',sub);for(const x of Object.keys(sub))delete S.cur.pulsos.v[x];S.guide[k]=1;markSeen('pulso-'+k);save();location.hash='#achado-'+r.id})}
+ if(a==='saveex'){const id=curExam(),e=byId[id];needPac(()=>{const r=newReg(id,null,e.nome,e.cat,vals(id));delete S.cur[id];save();location.hash='#achado-'+r.id})}
+ if(a==='qnext'){qz.i++;qz.ans=null;if(qz.i>=QUIZ.length){S.quiz.best=Math.max(S.quiz.best,qz.score);save()}route();scrollTo(0,0)}
+ if(a==='qrestart'){qz={i:0,score:0,ans:null};route()}
+ if(a==='wipe')ask('Apagar perfil, atendimentos e registros deste aparelho?','Apagar tudo',()=>{S=fresh();save();location.hash='#inicio';route()});
+});
+function markSent(list){const now=Date.now();list.forEach(r=>{if(r){r.status='enviado';r.sentAt=now}});save();if(location.hash.startsWith('#sync')||location.hash.startsWith('#achado-'))route()}
+function refreshSticky(){const id=curExam();if(!id||tab!=='achados')return;const st=$('.sticky');if(st)st.innerHTML=filled(vals(id))?pbtn('Salvar achado','data-act="saveex"','check'):pbtn('Registre algum achado','disabled','check')}
+function onInput(ev){const el=ev.target;
+ if(el.id==='q'){q=el.value;doSearch();return}
+ if(el.dataset.f){setVal(curExam(),el.dataset.f,el.type==='checkbox'?el.checked:el.value);if(ev.type==='change'||el.type==='checkbox')refreshSticky();return}
+ if(el.dataset.gobs){setVal('pulsos','obs.'+el.dataset.gobs,el.value);return}
+ if(el.dataset.notas!=null){S.notas=el.value;save();return}
+ if(el.dataset.perg!=null){S.perg=el.value;save();const w=$('#wapac');if(w)w.href='https://wa.me/?text='+encodeURIComponent(relato(pacRegs().slice().reverse(),{notas:S.notas,perg:S.perg}))}}
+document.addEventListener('input',onInput);document.addEventListener('change',onInput);
+document.addEventListener('submit',e=>e.preventDefault());
+addEventListener('online',()=>{toast('Conexão restabelecida.');route()});
+addEventListener('offline',()=>{toast('Sem internet. O app continua funcionando e salvando.');route()});
+
+/* abertura (uma vez por sessão) */
+let seenSplash=false;try{seenSplash=sessionStorage.getItem('te360s')==='1';sessionStorage.setItem('te360s','1')}catch(e){}
+if(!seenSplash){const sp=document.createElement('div');sp.className='splash';sp.innerHTML=`<div><div class="glow"></div><div class="orb" style="width:300px;height:300px;right:-150px;top:14%"></div><div class="orb" style="width:140px;height:140px;right:-60px;top:24%"></div>
+ <div class="ctr"><div class="logo">${LOGO}<div><div class="logo-name">TeleExame <b>360°</b></div><div class="kick">UEA · TELEMEDICINA</div></div></div><p>Exame físico guiado para uma telemedicina mais completa, segura e padronizada.</p></div>
+ <div class="bot"><span>PROJETO ACADÊMICO</span><b>Universidade do Estado do Amazonas</b><small>Telemedicina · 2026</small></div></div>`;
+ document.body.appendChild(sp);sp.onclick=()=>sp.remove();setTimeout(()=>sp.remove(),2000)}
+
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+route();
+}
+</script>
+</body>
+</html>

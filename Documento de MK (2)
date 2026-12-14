@@ -1,0 +1,303 @@
+// TeleExame 360° · CONTEÚDO CLÍNICO
+// Todo o texto clínico do app está neste arquivo. Para revisar ou corrigir, edite os textos entre aspas.
+// Depois de editar, aumente a versão em sw.js para os celulares receberem a atualização.
+
+/* ============ CONTEÚDO CLÍNICO ============
+   Cada exame: id, cat (vas|neu), nome, ico, min (tempo estimado), tags (busca), ind (indicação),
+   mat (material), steps (passo a passo), dica, f (campos de registro), calc (interpretação automática), alarm (sinais de alarme) */
+const P4=['—','0 (ausente)','1+ (diminuído)','2+ (normal)','3+ (aumentado)'];
+const PRES=['—','Ausente','Presente'];
+const MRC=['—','5','4','3','2','1','0'];
+const REF=['—','0','1+','2+','3+','4+ (clônus)'];
+const SENTE=['—','Sente','Não sente'];
+const ALT=['—','Normal','Alterado à direita','Alterado à esquerda','Alterado bilateral'];
+
+const EX=[
+{id:'pulsos',cat:'vas',nome:'Palpação de pulsos periféricos',ico:'pulse',min:5,tags:'pulso artéria dap claudicação pedioso tibial femoral poplíteo radial carotídeo isquemia',
+ ind:'Suspeita de doença arterial periférica, claudicação intermitente, feridas em membros inferiores, pé diabético, dor ou frialdade em membro.',
+ mat:'Nenhum. Doppler portátil, se houver, para pulsos não palpáveis.',
+ steps:['Paciente em decúbito dorsal, relaxado, em ambiente aquecido. Exponha os membros.',
+ 'Palpe com as polpas do 2º e 3º dedos. Não use o polegar: ele tem pulso próprio e confunde.',
+ 'Carotídeo: borda medial do esternocleidomastóideo, na altura da cartilagem tireoide. Um lado de cada vez, sem massagear.',
+ 'Braquial: face medial do braço, logo acima da fossa cubital, medial ao tendão do bíceps.',
+ 'Radial: face ventral do punho, lateral ao tendão do flexor radial do carpo.',
+ 'Femoral: logo abaixo do ligamento inguinal, no ponto médio entre a espinha ilíaca anterossuperior e a sínfise púbica.',
+ 'Poplíteo: joelho levemente fletido e relaxado; palpação profunda com as duas mãos no centro da fossa poplítea.',
+ 'Tibial posterior: atrás e abaixo do maléolo medial.',
+ 'Pedioso (dorsal do pé): dorso do pé, lateral ao tendão do extensor longo do hálux.',
+ 'Compare sempre direita e esquerda: amplitude, ritmo e simetria. Ausculte femorais e carótidas em busca de sopro.'],
+ dica:'A ausência isolada do pulso pedioso pode ser variação anatômica. Valorize quando vier junto com tibial posterior fraco, pele fria, rarefação de pelos ou feridas.',
+ f:[{t:'bilat',id:'p',lb:'Pulsos',opts:P4,rows:[['car','Carotídeo'],['bra','Braquial'],['rad','Radial'],['fem','Femoral'],['pop','Poplíteo'],['tp','Tibial posterior'],['ped','Pedioso']]},
+    {t:'sel',id:'sopro',lb:'Sopro (carotídeo ou femoral)',opts:['—','Ausente','Presente à direita','Presente à esquerda','Presente bilateral']},
+    {t:'txt',id:'obs',lb:'Outros achados (temperatura, cor, pelos, feridas)'}],
+ calc(v){const rows=this.f[0].rows;let n=0,dim=[],aus=[],amp=[];
+  for(const[k,l]of rows)for(const s of['d','e']){const x=v['p.'+k+'.'+s];if(!x||x==='—')continue;n++;const lado=l+(s==='d'?' D':' E');
+   if(x.startsWith('0'))aus.push(lado);else if(x.startsWith('1'))dim.push(lado);else if(x.startsWith('3'))amp.push(lado)}
+  if(!n)return null;
+  if(aus.length)return{l:'bad',t:'Pulso ausente',d:'Ausente: '+aus.join(', ')+(dim.length?'. Diminuído: '+dim.join(', '):'')+'. Correlacione com sintomas e considere ITB.'};
+  if(dim.length)return{l:'warn',t:'Pulso diminuído',d:dim.join(', ')+'. Considere medir o ITB.'};
+  if(amp.length)return{l:'warn',t:'Pulso amplo',d:amp.join(', ')+'. Pulso amplo e expansivo pode indicar aneurisma (ex.: poplíteo, femoral).'};
+  return{l:'ok',t:'Pulsos normais e simétricos',d:n+' pontos avaliados.'}},
+ alarm:['Membro frio, pálido, com dor, parestesia ou paralisia e pulso ausente de início súbito: suspeita de isquemia aguda. Encaminhe com urgência.','Massa pulsátil e expansiva (abdome, região poplítea ou femoral): suspeita de aneurisma.']},
+
+{id:'itb',cat:'vas',nome:'Índice tornozelo-braquial (ITB)',ico:'gauge',min:15,tags:'itb índice tornozelo braquial doppler pressão dap claudicação calculadora',calcTag:1,
+ ind:'Confirmar e graduar doença arterial periférica: claudicação, pulsos diminuídos, feridas que não cicatrizam, diabéticos, tabagistas e pessoas acima de 65 anos com risco cardiovascular.',
+ mat:'Esfigmomanômetro com manguito do tamanho certo, Doppler vascular portátil (8 a 10 MHz) e gel.',
+ steps:['Deixe o paciente em repouso, deitado, por 5 a 10 minutos.',
+ 'Coloque o manguito no braço e localize a artéria braquial com o Doppler.',
+ 'Insufle até o sinal sumir, mais 20 mmHg. Desinsufle devagar e anote a pressão em que o sinal volta (PAS). Faça nos dois braços.',
+ 'Coloque o manguito na perna, com a borda inferior 2 a 3 cm acima do maléolo.',
+ 'Meça do mesmo jeito a PAS da artéria tibial posterior e da pediosa, nas duas pernas.',
+ 'Anote os valores na aba Registrar. O app calcula: maior PAS do tornozelo daquela perna ÷ maior PAS braquial dos dois braços.'],
+ dica:'Sem Doppler, a medida por palpação tende a dar valores menores e é menos confiável. Diferença maior que 15 mmHg entre os braços sugere estenose de subclávia.',
+ f:[{t:'num',id:'bd',lb:'PAS braquial direita',u:'mmHg'},{t:'num',id:'be',lb:'PAS braquial esquerda',u:'mmHg'},
+    {t:'num',id:'tpd',lb:'Tibial posterior direita',u:'mmHg'},{t:'num',id:'pdd',lb:'Pediosa direita',u:'mmHg'},
+    {t:'num',id:'tpe',lb:'Tibial posterior esquerda',u:'mmHg'},{t:'num',id:'pde',lb:'Pediosa esquerda',u:'mmHg'}],
+ calc(v){const n=k=>parseFloat(String(v[k]||'').replace(',','.'))||0;const br=Math.max(n('bd'),n('be'));if(!br)return null;
+  const cls=x=>x>1.4?['warn','não compressível (calcificação arterial; ITB pouco confiável)']:x>=1?['ok','normal']:x>=.91?['warn','limítrofe']:x>=.7?['bad','DAP leve']:x>=.4?['bad','DAP moderada']:['bad','DAP grave (risco de isquemia crítica)'];
+  const out=[];let lv='ok';const rk={ok:0,warn:1,bad:2};
+  for(const[s,a,b]of[['Direita','tpd','pdd'],['Esquerda','tpe','pde']]){const t=Math.max(n(a),n(b));if(!t)continue;const x=t/br,c=cls(x);if(rk[c[0]]>rk[lv])lv=c[0];out.push(s+': '+x.toFixed(2).replace('.',',')+' ('+c[1]+')')}
+  if(!out.length)return null;let d=out.join(' · ');
+  if(n('bd')&&n('be')&&Math.abs(n('bd')-n('be'))>15)d+='. Diferença entre braços maior que 15 mmHg.';
+  return{l:lv,t:lv==='ok'?'ITB normal':lv==='warn'?'ITB a reavaliar':'ITB alterado',d}},
+ ref:[['Acima de 1,40','Não compressível'],['1,00 a 1,40','Normal'],['0,91 a 0,99','Limítrofe'],['0,70 a 0,90','DAP leve'],['0,40 a 0,69','DAP moderada'],['Abaixo de 0,40','DAP grave']],
+ alarm:['ITB abaixo de 0,40, dor em repouso, úlcera ou gangrena: isquemia crítica. Encaminhe com prioridade ao vascular.']},
+
+{id:'allen',cat:'vas',nome:'Teste de Allen modificado',ico:'hand',min:3,tags:'allen ulnar radial punção gasometria arco palmar mão',timer:1,
+ ind:'Antes de punção ou cateterização da artéria radial (gasometria, PAI), e na suspeita de isquemia da mão.',
+ mat:'Cronômetro (o app tem um, na aba Registrar).',
+ steps:['Peça ao paciente para fechar a mão com força por cerca de 30 segundos, com a mão um pouco elevada.',
+ 'Comprima ao mesmo tempo as artérias radial e ulnar no punho.',
+ 'Mantendo a compressão, peça para abrir a mão sem esticar demais os dedos. A palma deve estar pálida.',
+ 'Solte só a artéria ulnar e cronometre o tempo até a palma voltar a ficar rosada.',
+ 'Se quiser, repita soltando a radial para avaliar o outro lado do arco.'],
+ dica:'Hiperestender os dedos deixa a palma pálida mesmo com fluxo normal e gera falso positivo.',
+ f:[{t:'sel',id:'lado',lb:'Mão avaliada',opts:['—','Direita','Esquerda']},{t:'timer',id:'tempo',lb:'Tempo de reperfusão após soltar a ulnar',u:'segundos'}],
+ calc(v){const t=parseFloat(String(v.tempo||'').replace(',','.'));if(isNaN(t))return null;const m=v.lado&&v.lado!=='—'?' (mão '+v.lado.toLowerCase()+')':'';
+  if(t<7)return{l:'ok',t:'Allen normal'+m,d:t+' s. Circulação colateral ulnar adequada.'};
+  if(t<15)return{l:'warn',t:'Allen duvidoso'+m,d:t+' s. Prefira outro sítio de punção, se possível.'};
+  return{l:'bad',t:'Allen alterado'+m,d:t+' s. Colateral ulnar insuficiente: evite punção radial deste lado.'}},
+ ref:[['Menos de 7 s','Normal'],['7 a 14 s','Duvidoso'],['15 s ou mais','Alterado']],
+ alarm:['Palidez persistente, dor ou cianose de dedos em repouso: suspeita de isquemia da mão. Discuta com o especialista.']},
+
+{id:'buerger',cat:'vas',nome:'Teste de Buerger',ico:'leg',min:5,tags:'buerger elevação palidez rubor declive isquemia membro inferior',timer:1,
+ ind:'Avaliar gravidade da isquemia arterial crônica de membros inferiores.',
+ mat:'Cronômetro (o app tem um, na aba Registrar).',
+ steps:['Paciente deitado de barriga para cima. Observe a cor das plantas dos pés.',
+ 'Eleve as duas pernas a cerca de 45° por 1 a 2 minutos, pedindo que mexa os tornozelos (para cima e para baixo).',
+ 'Observe se a planta do pé fica pálida. Se elevar aos poucos, anote o ângulo em que a palidez aparece (ângulo de Buerger).',
+ 'Sente o paciente com as pernas pendentes na beira da maca.',
+ 'Cronometre o tempo até a cor voltar e as veias do dorso do pé encherem. Observe se surge vermelhidão arroxeada (rubor de declive).'],
+ dica:'Num membro normal a cor volta em 10 a 15 segundos. Ângulo de Buerger menor que 20° indica isquemia grave.',
+ f:[{t:'bilat',id:'pal',lb:'Palidez à elevação',opts:PRES,rows:[['pal','Palidez']]},
+    {t:'bilat',id:'rub',lb:'Rubor de declive',opts:PRES,rows:[['rub','Rubor']]},
+    {t:'num',id:'ang',lb:'Ângulo de Buerger (se medido)',u:'graus'},
+    {t:'timer',id:'tempo',lb:'Tempo de retorno da cor / enchimento venoso',u:'segundos'}],
+ calc(v){const pos=[];for(const s of['d','e']){const lado=s==='d'?'D':'E';if(v['pal.pal.'+s]==='Presente')pos.push('palidez '+lado);if(v['rub.rub.'+s]==='Presente')pos.push('rubor '+lado)}
+  const t=parseFloat(v.tempo),a=parseFloat(v.ang);if(isNaN(t)&&!pos.length&&isNaN(a))return null;
+  if(!isNaN(a)&&a<20)return{l:'bad',t:'Buerger positivo, isquemia grave',d:'Ângulo de '+a+'°'+(pos.length?'; '+pos.join(', '):'')+'.'};
+  if(pos.length||(!isNaN(t)&&t>20))return{l:'bad',t:'Buerger positivo',d:[pos.join(', '),!isNaN(t)?'retorno em '+t+' s':''].filter(Boolean).join('; ')+'. Sugere isquemia arterial.'};
+  return{l:'ok',t:'Buerger negativo',d:!isNaN(t)?'Retorno em '+t+' s.':'Sem palidez ou rubor.'}},
+ alarm:['Dor em repouso que melhora com a perna pendente, úlcera ou necrose: isquemia crítica. Encaminhe com prioridade.']},
+
+{id:'wells',cat:'vas',nome:'Suspeita de TVP (escore de Wells)',ico:'drop',min:5,tags:'tvp trombose venosa profunda wells panturrilha edema d-dímero calculadora',calcTag:1,
+ ind:'Perna edemaciada ou dolorosa com suspeita de trombose venosa profunda.',
+ mat:'Fita métrica.',
+ steps:['Inspecione as duas pernas: edema, vermelhidão, calor e veias superficiais dilatadas.',
+ 'Meça a circunferência das panturrilhas 10 cm abaixo da tuberosidade da tíbia, nas duas pernas.',
+ 'Palpe o trajeto das veias profundas (panturrilha, fossa poplítea, face medial da coxa) procurando dor.',
+ 'Pressione a pele por alguns segundos para ver se fica marca (cacifo).',
+ 'Marque os critérios na aba Registrar. O app soma o escore.'],
+ dica:'O sinal de Homans (dor na panturrilha à dorsiflexão) tem baixa precisão. Não use sozinho para confirmar ou afastar TVP.',
+ f:[{t:'num',id:'cd',lb:'Circunferência panturrilha direita',u:'cm'},{t:'num',id:'ce',lb:'Circunferência panturrilha esquerda',u:'cm'},
+    {t:'chk',id:'w1',lb:'Câncer ativo (tratamento nos últimos 6 meses ou paliativo)',p:1},
+    {t:'chk',id:'w2',lb:'Paralisia, paresia ou imobilização gessada recente da perna',p:1},
+    {t:'chk',id:'w3',lb:'Acamado há mais de 3 dias ou cirurgia grande nas últimas 12 semanas',p:1},
+    {t:'chk',id:'w4',lb:'Dor localizada no trajeto do sistema venoso profundo',p:1},
+    {t:'chk',id:'w5',lb:'Edema de toda a perna',p:1},
+    {t:'chk',id:'w6',lb:'Panturrilha mais de 3 cm maior que a outra',p:1},
+    {t:'chk',id:'w7',lb:'Edema com cacifo só na perna sintomática',p:1},
+    {t:'chk',id:'w8',lb:'Veias superficiais colaterais (não varicosas)',p:1},
+    {t:'chk',id:'w9',lb:'TVP prévia documentada',p:1},
+    {t:'chk',id:'w10',lb:'Outro diagnóstico tão ou mais provável que TVP',p:-2}],
+ calc(v){let s=0,any=0;for(const f of this.f)if(f.t==='chk'&&v[f.id]){s+=f.p;any=1}
+  const a=parseFloat(v.cd),b=parseFloat(v.ce);let dd='';if(!isNaN(a)&&!isNaN(b)){dd=' Diferença de panturrilhas: '+Math.abs(a-b).toFixed(1).replace('.',',')+' cm.';any=1}
+  if(!any)return null;
+  return s>=2?{l:'bad',t:'Wells '+s+': TVP provável',d:'Solicite USG Doppler venoso e discuta anticoagulação conforme protocolo local.'+dd}
+             :{l:'ok',t:'Wells '+s+': TVP improvável',d:'Se disponível, D-dímero negativo ajuda a afastar TVP. Se positivo, USG Doppler venoso.'+dd}},
+ alarm:['Falta de ar súbita, dor no peito, taquicardia ou desmaio: suspeita de embolia pulmonar. Urgência (SAMU 192).']},
+
+{id:'glasgow',cat:'neu',nome:'Escala de coma de Glasgow',ico:'eye',min:3,tags:'glasgow consciência coma trauma tce rebaixamento pupila calculadora',calcTag:1,
+ ind:'Rebaixamento do nível de consciência, trauma de crânio, intoxicação, pós-crise convulsiva, monitorização neurológica.',
+ mat:'Lanterna para as pupilas.',
+ steps:['Verifique o que pode atrapalhar a avaliação: sedação, intubação, afasia, lesão no olho ou na medula.',
+ 'Observe o paciente antes de tocá-lo: olhos abertos? fala? se mexe?',
+ 'Estimule em ordem: primeiro fale (chame pelo nome, dê um comando), depois aplique pressão por até 10 s (leito da unha, músculo trapézio ou acima da sobrancelha).',
+ 'Pontue a melhor resposta de cada parte: abertura ocular, resposta verbal e resposta motora.',
+ 'Examine as pupilas com a lanterna. O app desconta do total se uma ou as duas não reagirem (Glasgow-P).'],
+ dica:'Registre os três componentes separados (ex.: O3 V4 M6), não só o total: o especialista precisa saber de onde vem cada ponto.',
+ f:[{t:'sel',id:'o',lb:'Abertura ocular',opts:['—','4 · Espontânea','3 · Ao som','2 · À pressão','1 · Nenhuma']},
+    {t:'sel',id:'vb',lb:'Resposta verbal',opts:['—','5 · Orientada','4 · Confusa','3 · Palavras','2 · Sons','1 · Nenhuma']},
+    {t:'sel',id:'m',lb:'Resposta motora',opts:['—','6 · Obedece comandos','5 · Localiza estímulo','4 · Flexão normal (retirada)','3 · Flexão anormal','2 · Extensão','1 · Nenhuma']},
+    {t:'sel',id:'pu',lb:'Reatividade pupilar',opts:['—','Ambas reagem','Uma não reage','Nenhuma reage']}],
+ calc(v){const g=k=>parseInt(v[k])||0;const o=g('o'),b=g('vb'),m=g('m');if(!o||!b||!m)return(o||b||m)?{l:'none',t:'Preencha os três componentes',d:''}:null;
+  const s=o+b+m;const p={'Uma não reage':1,'Nenhuma reage':2}[v.pu]||0;const tot=s-p;
+  const d='O'+o+' V'+b+' M'+m+(v.pu&&v.pu!=='—'?' · Glasgow-P '+tot:'');
+  return s<=8?{l:'bad',t:'Glasgow '+s+': grave',d:d+'. Proteja a via aérea e acione transferência/urgência.'}:s<=12?{l:'warn',t:'Glasgow '+s+': moderado',d:d+'.'}:{l:'ok',t:'Glasgow '+s+': leve',d:d+'.'}},
+ ref:[['13 a 15','Leve'],['9 a 12','Moderado'],['3 a 8','Grave']],
+ alarm:['Glasgow 8 ou menos, queda de 2 ou mais pontos, pupilas assimétricas ou convulsão: urgência neurológica.']},
+
+{id:'befast',cat:'neu',nome:'Triagem de AVC (BE-FAST)',ico:'bolt',min:3,tags:'avc derrame acidente vascular cerebral befast samu trombólise face braço fala',
+ ind:'Sintomas neurológicos de início súbito: fraqueza, boca torta, fala enrolada, perda de visão, tontura com desequilíbrio.',
+ mat:'Glicosímetro.',
+ steps:['B, equilíbrio: perda súbita de equilíbrio ou coordenação? Peça para andar, se for seguro.',
+ 'E, olhos: perda súbita de visão ou visão dupla?',
+ 'F, face: peça para sorrir e mostrar os dentes. Um lado da boca cai?',
+ 'A, braços: peça para estender os dois braços por 10 s, olhos fechados. Um braço cai?',
+ 'S, fala: peça para repetir uma frase simples. A fala está arrastada, estranha ou ausente?',
+ 'T, tempo: descubra a hora em que o paciente foi visto bem pela última vez. Meça a glicemia capilar.'],
+ dica:'Hipoglicemia imita AVC. Sempre meça a glicemia antes de concluir.',
+ f:[{t:'chk',id:'b',lb:'B · Perda de equilíbrio súbita'},{t:'chk',id:'e',lb:'E · Alteração visual súbita'},{t:'chk',id:'fa',lb:'F · Desvio da boca / face assimétrica'},
+    {t:'chk',id:'a',lb:'A · Queda de um braço'},{t:'chk',id:'s',lb:'S · Alteração da fala'},
+    {t:'time',id:'hora',lb:'Última vez visto bem (hora)'},{t:'num',id:'gli',lb:'Glicemia capilar',u:'mg/dL'}],
+ calc(v){const pos=['b','e','fa','a','s'].filter(k=>v[k]).map(k=>k==='fa'?'F':k.toUpperCase());const gl=parseFloat(v.gli);let tx='';
+  if(v.hora){const[h,mi]=v.hora.split(':').map(Number);const n=new Date(),t=new Date();t.setHours(h,mi,0,0);if(t>n)t.setDate(t.getDate()-1);const min=Math.round((n-t)/60000);tx=' Tempo desde visto bem: '+Math.floor(min/60)+'h'+String(min%60).padStart(2,'0')+'.'}
+  if(!pos.length&&isNaN(gl)&&!tx)return null;
+  if(!isNaN(gl)&&gl<70)return{l:'warn',t:'Hipoglicemia ('+gl+' mg/dL)',d:'Corrija a glicemia e reavalie. Se os sinais persistirem, trate como AVC.'+tx};
+  if(pos.length)return{l:'bad',t:'Suspeita de AVC ('+pos.join(', ')+')',d:'Acione SAMU 192 / rede de AVC imediatamente. Trombólise possível até 4h30 do último momento visto bem.'+tx};
+  return{l:'ok',t:'BE-FAST negativo',d:'Não descarta AVC se houver outros sinais neurológicos súbitos.'+tx}},
+ alarm:['Qualquer item do BE-FAST positivo de início súbito: tempo é cérebro. Não espere os sintomas melhorarem.']},
+
+{id:'forca',cat:'neu',nome:'Força muscular (escala MRC)',ico:'bell',min:8,tags:'força muscular mrc paresia plegia fraqueza mingazzini barré miotomo',
+ ind:'Queixa de fraqueza, suspeita de AVC, radiculopatia, neuropatia ou doença neuromuscular.',
+ mat:'Nenhum.',
+ steps:['Explique e demonstre cada movimento. Teste sempre os dois lados em sequência para comparar.',
+ 'Peça o movimento contra a gravidade. Se consegue, aplique resistência com sua mão.',
+ 'Graduação: 5 normal · 4 vence alguma resistência · 3 vence só a gravidade · 2 movimenta sem gravidade · 1 só contração visível · 0 nada.',
+ 'Para fraqueza sutil, faça a prova dos braços estendidos (Barré/Mingazzini): braços estendidos, olhos fechados, 20 s. Um braço desce ou gira?',
+ 'Nos membros inferiores, deitado de barriga para cima com quadris e joelhos a 90° (Mingazzini), 20 s.'],
+ dica:'Fraqueza de um lado do corpo (braço e perna) sugere lesão central, como AVC. Fraqueza num segmento só, com dor, sugere raiz nervosa.',
+ f:[{t:'bilat',id:'mrc',lb:'Grau de força (0 a 5)',opts:MRC,rows:[['omb','Abdução do ombro (C5)'],['cot','Flexão do cotovelo (C5–C6)'],['pun','Extensão do punho (C6)'],['tri','Extensão do cotovelo (C7)'],['ded','Flexão dos dedos (C8)'],['qua','Flexão do quadril (L2–L3)'],['joe','Extensão do joelho (L3–L4)'],['dor','Dorsiflexão do tornozelo (L4–L5)'],['hal','Extensão do hálux (L5)'],['pla','Flexão plantar (S1)']]},
+    {t:'sel',id:'barre',lb:'Braços estendidos / Mingazzini',opts:['—','Sem queda','Queda à direita','Queda à esquerda','Queda bilateral']}],
+ calc(v){const rows=this.f[0].rows,def=[];let n=0;
+  for(const[k,l]of rows)for(const s of['d','e']){const x=v['mrc.'+k+'.'+s];if(!x||x==='—')continue;n++;if(+x<5)def.push(l.replace(/ \(.*\)/,'')+' '+(s==='d'?'D':'E')+' '+x)}
+  const b=v.barre&&v.barre!=='—'&&v.barre!=='Sem queda';if(!n&&!(v.barre&&v.barre!=='—'))return null;
+  if(!def.length&&!b)return{l:'ok',t:'Força preservada',d:n?n+' grupos avaliados, todos grau 5.':'Sem queda nas manobras.'};
+  const sd=def.filter(x=>/ D \d/.test(x)).length,se=def.filter(x=>/ E \d/.test(x)).length;
+  const pad=sd&&!se?' Padrão à direita.':se&&!sd?' Padrão à esquerda.':'';
+  return{l:'bad',t:'Déficit de força',d:(def.join(', ')||'')+(b?(def.length?'. ':'')+v.barre:'')+'.'+pad}},
+ alarm:['Fraqueza súbita de um lado do corpo: faça o BE-FAST e trate como AVC.','Fraqueza nas duas pernas com alteração urinária ou anestesia em sela: suspeita de compressão medular / cauda equina. Urgência.']},
+
+{id:'reflexos',cat:'neu',nome:'Reflexos tendinosos e Babinski',ico:'hammer',min:6,tags:'reflexo patelar aquileu bicipital tricipital babinski clônus martelo neurônio motor',
+ ind:'Diferenciar lesão central (neurônio motor superior) de periférica; avaliação de radiculopatia e neuropatia.',
+ mat:'Martelo de reflexos.',
+ steps:['Paciente relaxado, membros em posição simétrica. Compare sempre direita e esquerda.',
+ 'Bicipital (C5–C6): seu polegar sobre o tendão do bíceps, na dobra do cotovelo; percuta o seu polegar.',
+ 'Tricipital (C7): braço apoiado, cotovelo a 90°; percuta o tendão logo acima do olécrano.',
+ 'Patelar (L3–L4): joelho fletido e pendente; percuta o tendão abaixo da patela.',
+ 'Aquileu (S1): pé em leve dorsiflexão; percuta o tendão de Aquiles.',
+ 'Se o reflexo não aparecer, peça para entrelaçar as mãos e puxar (manobra de Jendrassik) e teste de novo.',
+ 'Babinski: risque a borda lateral da sola do pé, do calcanhar para os dedos. Hálux que sobe (extensão) é anormal.',
+ 'Clônus: dorsiflexão rápida e mantida do pé. Mais de 3 batidas é anormal.'],
+ dica:'Reflexos vivos e simétricos com Babinski negativo costumam ser normais. O que importa é assimetria ou combinação com Babinski e clônus.',
+ f:[{t:'bilat',id:'r',lb:'Reflexos (0 a 4+)',opts:REF,rows:[['bic','Bicipital'],['tri','Tricipital'],['pat','Patelar'],['aqu','Aquileu']]},
+    {t:'bilat',id:'bab',lb:'Cutâneo-plantar',opts:['—','Flexor (normal)','Extensor (Babinski)','Indiferente'],rows:[['bab','Plantar']]},
+    {t:'bilat',id:'clo',lb:'Clônus de tornozelo',opts:PRES,rows:[['clo','Clônus']]}],
+ calc(v){let n=0;const hip=[],hpr=[],asy=[];
+  for(const[k,l]of this.f[0].rows){const d=v['r.'+k+'.d'],e=v['r.'+k+'.e'];for(const[s,x]of[['D',d],['E',e]]){if(!x||x==='—')continue;n++;if(x==='0'||x==='1+')hip.push(l+' '+s);if(x.startsWith('3')||x.startsWith('4'))hpr.push(l+' '+s)}
+   if(d&&e&&d!=='—'&&e!=='—'&&d!==e)asy.push(l)}
+  const bab=['d','e'].filter(s=>v['bab.bab.'+s]==='Extensor (Babinski)').map(s=>s.toUpperCase());
+  const clo=['d','e'].filter(s=>v['clo.clo.'+s]==='Presente').map(s=>s.toUpperCase());
+  if(!n&&!bab.length&&!clo.length&&!v['bab.bab.d']&&!v['bab.bab.e'])return null;
+  if(bab.length||clo.length||hpr.length)return{l:'bad',t:'Sinais de neurônio motor superior',d:[hpr.length?'Hiperreflexia: '+hpr.join(', '):'',bab.length?'Babinski '+bab.join(' e '):'',clo.length?'Clônus '+clo.join(' e '):''].filter(Boolean).join('. ')+'. Sugere lesão central (encéfalo ou medula).'};
+  if(hip.length)return{l:'warn',t:'Hiporreflexia',d:hip.join(', ')+'. Sugere lesão periférica (raiz ou nervo).'+(asy.length?' Assimetria: '+asy.join(', ')+'.':'')};
+  if(asy.length)return{l:'warn',t:'Reflexos assimétricos',d:asy.join(', ')+'.'};
+  return{l:'ok',t:'Reflexos normais e simétricos',d:'Sem Babinski ou clônus.'}},
+ alarm:['Babinski novo, clônus ou hiperreflexia de um lado com fraqueza súbita: investigue AVC ou compressão medular com urgência.']},
+
+{id:'meningeos',cat:'neu',nome:'Sinais meníngeos',ico:'neck',min:3,tags:'meningite rigidez nuca kernig brudzinski febre cefaleia hemorragia subaracnóidea',
+ ind:'Febre com dor de cabeça, alteração da consciência, suspeita de meningite ou de hemorragia subaracnóidea.',
+ mat:'Nenhum.',
+ steps:['Antes de mexer no pescoço, afaste trauma ou lesão da coluna cervical.',
+ 'Rigidez de nuca: paciente deitado, flexione o pescoço levando o queixo ao peito. Há resistência ou dor?',
+ 'Kernig: flexione quadril e joelho a 90°; depois tente estender o joelho. Dor ou resistência é positivo.',
+ 'Brudzinski: flexione o pescoço. Se o paciente dobrar quadris e joelhos sem querer, é positivo.',
+ 'Procure manchas na pele (petéquias) e registre a temperatura.'],
+ dica:'Esses sinais têm baixa sensibilidade: sinais negativos não afastam meningite. Na dúvida clínica, trate como suspeita.',
+ f:[{t:'sel',id:'rn',lb:'Rigidez de nuca',opts:PRES},{t:'sel',id:'ke',lb:'Kernig',opts:PRES},{t:'sel',id:'br',lb:'Brudzinski',opts:PRES},
+    {t:'sel',id:'pet',lb:'Petéquias',opts:PRES},{t:'num',id:'temp',lb:'Temperatura',u:'°C'}],
+ calc(v){const k={rn:'rigidez de nuca',ke:'Kernig',br:'Brudzinski',pet:'petéquias'};const pos=Object.keys(k).filter(x=>v[x]==='Presente').map(x=>k[x]);
+  const any=Object.keys(k).some(x=>v[x]&&v[x]!=='—')||v.temp;if(!any)return null;const t=parseFloat(String(v.temp||'').replace(',','.'));const feb=t>=37.8;const tt=String(t).replace('.',',');
+  if(pos.length)return{l:'bad',t:'Sinais meníngeos positivos',d:pos.join(', ')+(feb?', febre '+tt+' °C':'')+'. Suspeita de meningite ou hemorragia: urgência, não atrase o antibiótico conforme protocolo.'};
+  return{l:feb?'warn':'ok',t:'Sinais meníngeos negativos',d:(feb?'Febre '+tt+' °C. ':'')+'Não afasta meningite se a clínica for sugestiva.'}},
+ alarm:['Febre com rigidez de nuca, confusão ou petéquias: suspeita de meningite bacteriana. Urgência.','Pior dor de cabeça da vida, de início súbito: suspeita de hemorragia subaracnóidea.']},
+
+{id:'coord',cat:'neu',nome:'Coordenação e equilíbrio',ico:'target',min:6,tags:'coordenação cerebelo romberg índex nariz calcanhar joelho diadococinesia ataxia marcha tontura',
+ ind:'Tontura, desequilíbrio, queda, marcha alterada, suspeita de lesão cerebelar ou de perda de sensibilidade profunda.',
+ mat:'Nenhum.',
+ steps:['Índex-nariz: braço estendido, toque a ponta do nariz com o indicador, de olhos abertos e depois fechados. Observe tremor no final e erro de alvo.',
+ 'Calcanhar-joelho: deitado, encoste o calcanhar no joelho oposto e deslize pela canela até o pé.',
+ 'Diadococinesia: bata a palma e o dorso da mão alternadamente na coxa, o mais rápido possível.',
+ 'Romberg: em pé, pés juntos, braços ao lado do corpo. Fique perto para segurar. Observe 30 s de olhos abertos e depois fechados.',
+ 'Marcha em tandem: andar em linha reta, encostando o calcanhar na ponta do outro pé.'],
+ dica:'Romberg positivo é quando o paciente só perde o equilíbrio de olhos fechados. Isso aponta para problema de sensibilidade profunda, não do cerebelo.',
+ f:[{t:'sel',id:'in',lb:'Índex-nariz',opts:ALT},{t:'sel',id:'cj',lb:'Calcanhar-joelho',opts:ALT},{t:'sel',id:'di',lb:'Diadococinesia',opts:ALT},
+    {t:'sel',id:'ro',lb:'Romberg',opts:['—','Negativo','Positivo (cai só de olhos fechados)','Instável já de olhos abertos']},
+    {t:'sel',id:'ta',lb:'Marcha em tandem',opts:['—','Normal','Alterada']}],
+ calc(v){const k={in:'índex-nariz',cj:'calcanhar-joelho',di:'diadococinesia'};const alt=Object.keys(k).filter(x=>v[x]&&v[x].startsWith('Alterado')).map(x=>k[x]+' ('+v[x].replace('Alterado ','').replace('à ','')+')');
+  const any=['in','cj','di','ro','ta'].some(x=>v[x]&&v[x]!=='—');if(!any)return null;const rp=v.ro&&v.ro.startsWith('Positivo'),ro=v.ro&&v.ro.startsWith('Instável'),ta=v.ta==='Alterada';
+  if(alt.length||ro)return{l:'bad',t:'Sinais cerebelares',d:[alt.join(', '),ro?'instável de olhos abertos':'',ta?'tandem alterado':''].filter(Boolean).join('; ')+'. Lesão do mesmo lado do cerebelo.'};
+  if(rp)return{l:'warn',t:'Romberg positivo',d:'Sugere ataxia sensitiva (propriocepção): investigue neuropatia, deficiência de B12, mielopatia.'};
+  if(ta)return{l:'warn',t:'Marcha em tandem alterada',d:'Achado isolado, comum em idosos. Correlacione.'};
+  return{l:'ok',t:'Coordenação normal',d:'Provas sem alteração.'}},
+ alarm:['Tontura ou desequilíbrio súbito com dificuldade para andar, fala enrolada ou visão dupla: suspeita de AVC de circulação posterior. Urgência.']},
+
+{id:'mono',cat:'neu',nome:'Sensibilidade com monofilamento (pé diabético)',ico:'foot',min:5,tags:'monofilamento 10g pé diabético neuropatia sensibilidade protetora diabetes',
+ ind:'Rastreio anual de neuropatia em pessoas com diabetes; pé com feridas ou deformidades.',
+ mat:'Monofilamento de 10 g (Semmes-Weinstein).',
+ steps:['Mostre o monofilamento na mão ou no antebraço do paciente para ele saber como é a sensação.',
+ 'Peça para fechar os olhos e responder "sim" quando sentir o toque.',
+ 'Encoste o fio perpendicular à pele até ele curvar, por 1 a 2 segundos. Não deslize nem bata.',
+ 'Teste em cada pé: hálux (polpa) e cabeças do 1º, 3º e 5º metatarsos (planta).',
+ 'Em cada ponto, aplique 2 vezes e faça 1 aplicação falsa (sem encostar), em ordem aleatória. Sente se acertar 2 de 3.',
+ 'Não aplique sobre calos, cicatrizes ou feridas.'],
+ dica:'Um único ponto insensível já indica perda da sensibilidade protetora: o pé está em risco de úlcera.',
+ f:[{t:'bilat',id:'mf',lb:'Resposta ao monofilamento',opts:SENTE,rows:[['hal','Hálux'],['m1','1º metatarso'],['m3','3º metatarso'],['m5','5º metatarso']]},
+    {t:'txt',id:'obs',lb:'Inspeção do pé (calos, deformidades, feridas, pele)'}],
+ calc(v){const ins=[];let n=0;for(const[k,l]of this.f[0].rows)for(const s of['d','e']){const x=v['mf.'+k+'.'+s];if(!x||x==='—')continue;n++;if(x==='Não sente')ins.push(l+' '+(s==='d'?'D':'E'))}
+  if(!n)return null;return ins.length?{l:'bad',t:'Perda da sensibilidade protetora',d:'Insensível: '+ins.join(', ')+'. Pé em risco: orientar cuidados, calçado adequado e reavaliar a cada 3 a 6 meses.'}:{l:'ok',t:'Sensibilidade protetora preservada',d:n+' pontos testados. Repetir anualmente.'}},
+ alarm:['Pé quente, vermelho e inchado sem ferida (suspeita de pé de Charcot) ou ferida infectada: encaminhe com prioridade.']}
+];
+const CAT={vas:{nome:'Vascular',hash:'vascular',cls:'vas'},neu:{nome:'Neurológico',hash:'neurologico',cls:'neu'}};
+const byId=Object.fromEntries(EX.map(e=>[e.id,e]));
+
+/* ============ PULSOS GUIADOS (fluxo Localize → Posicione → Palpe → Classifique) ============ */
+const GP=[
+{k:'fem',nome:'Pulso femoral',min:'2–3 min',onde:'Região inguinal',
+ loc:{h:'Encontre o ponto de palpação',p:'Logo abaixo do ligamento inguinal, no ponto médio entre a espinha ilíaca anterossuperior e a sínfise púbica.',ck:['Paciente em repouso','Região inguinal descoberta','Ponto anatômico identificado']},
+ pos:{h:'Prepare o paciente',p:'Paciente em decúbito dorsal, com a coxa levemente afastada e rodada para fora.',ck:['Paciente em decúbito dorsal','Examinador ao lado do membro','Coxa relaxada e levemente abduzida'],tip:'Explique o exame antes e preserve a privacidade do paciente: exponha só a região inguinal.'},
+ pal:{h:'Use pressão firme',p:'Palpe com as polpas do indicador e do médio, com pressão mais profunda que nos pulsos distais. Não use o polegar.',key:'Em pacientes obesos, use as duas mãos, uma sobre a outra. Ausculte também em busca de sopro.'}},
+{k:'pop',nome:'Pulso poplíteo',min:'2–3 min',onde:'Atrás do joelho',
+ loc:{h:'Encontre o ponto de palpação',p:'No centro da fossa poplítea, atrás do joelho. A artéria é profunda: é o pulso mais difícil de palpar.',ck:['Paciente em repouso','Joelho descoberto','Centro da fossa poplítea identificado']},
+ pos:{h:'Prepare o paciente',p:'Paciente em decúbito dorsal, com o joelho levemente fletido (15 a 30°) e totalmente relaxado.',ck:['Paciente em decúbito dorsal','Joelho levemente fletido','Músculos da coxa relaxados'],tip:'Se não palpar, tente com o paciente em decúbito ventral, joelho fletido a 90° e perna apoiada no seu braço.'},
+ pal:{h:'Use as duas mãos',p:'Envolva o joelho com as duas mãos, polegares sobre a patela, e pressione com as pontas dos outros dedos no centro da fossa poplítea.',key:'Pulso poplíteo muito amplo e fácil de palpar pode indicar aneurisma: registre como aumentado.'}},
+{k:'tp',nome:'Pulso tibial posterior',min:'2–3 min',onde:'Maléolo medial',
+ loc:{h:'Encontre o ponto de palpação',p:'Atrás e abaixo do maléolo medial, entre o maléolo e o tendão de Aquiles.',ck:['Paciente em repouso','Tornozelo descoberto e aquecido','Ponto anatômico identificado']},
+ pos:{h:'Prepare o paciente',p:'Pé relaxado, em leve flexão plantar e leve inversão, para soltar o retináculo.',ck:['Paciente em decúbito dorsal','Examinador ao lado do membro','Pé relaxado e apoiado'],tip:'Edema no tornozelo dificulta a palpação. Pressione por alguns segundos para afastar o líquido antes de concluir.'},
+ pal:{h:'Use pressão moderada',p:'Curve os dedos ao redor do maléolo medial e palpe com as polpas do indicador e do médio. Não use o polegar.',key:'Pressione suavemente até perceber a pulsação; pressão forte demais apaga o pulso.'}},
+{k:'ped',nome:'Pulso pedioso',min:'2–3 min',onde:'Dorso do pé',
+ loc:{h:'Encontre o ponto de palpação',p:'Localize o trajeto da artéria dorsal do pé, lateral ao tendão do extensor longo do hálux.',ck:['Paciente em repouso','Região descoberta e aquecida','Ponto anatômico identificado']},
+ pos:{h:'Prepare o paciente',p:'Mantenha o membro relaxado e apoie o pé em posição neutra.',ck:['Paciente em decúbito dorsal','Examinador ao lado do membro','Pé apoiado e relaxado'],tip:'Se necessário, ajuste sua altura para evitar pressão excessiva.'},
+ pal:{h:'Use pressão leve',p:'Palpe com as polpas do indicador e do médio. Não use o polegar.',key:'Pressione suavemente até perceber a pulsação. A ausência isolada do pedioso pode ser variação anatômica.'}}
+];
+const GRADES=[['0 (ausente)','0+','Ausente'],['1+ (diminuído)','1+','Diminuído'],['2+ (normal)','2+','Normal'],['3+ (aumentado)','3+','Aumentado']];
+
+/* ============ QUIZ DE CAPACITAÇÃO ============ */
+const QUIZ=[
+{q:'Qual dedo NÃO deve ser usado para palpar pulsos?',o:['Indicador','Polegar','Médio'],c:1,e:'O polegar tem pulso próprio e pode ser confundido com o do paciente.'},
+{q:'Onde se palpa o pulso pedioso?',o:['Atrás do maléolo medial','No centro da fossa poplítea','No dorso do pé, lateral ao tendão do extensor longo do hálux'],c:2,e:'O tibial posterior fica atrás do maléolo medial; o poplíteo, atrás do joelho.'},
+{q:'Um ITB de 0,85 indica:',o:['Normal','Doença arterial periférica leve','Artéria não compressível'],c:1,e:'Normal é de 1,00 a 1,40. De 0,70 a 0,90 é DAP leve. Acima de 1,40, artéria não compressível.'},
+{q:'Na escala de força MRC, grau 3 significa:',o:['Vence a gravidade, mas não resistência','Só contração visível','Força normal'],c:0,e:'Grau 5 é normal, 4 vence alguma resistência, 3 só vence a gravidade.'},
+{q:'Sinal de Babinski (hálux sobe ao estímulo plantar) no adulto sugere:',o:['Achado normal','Lesão de nervo periférico','Lesão do neurônio motor superior'],c:2,e:'Babinski indica lesão central, no encéfalo ou na medula.'},
+{q:'Paciente com Glasgow O2 V2 M4. Qual a pontuação e gravidade?',o:['8, grave','10, moderado','12, moderado'],c:0,e:'2 + 2 + 4 = 8. Glasgow de 8 ou menos é grave: proteja a via aérea.'}
+];
